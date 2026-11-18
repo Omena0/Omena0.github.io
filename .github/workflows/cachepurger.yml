@@ -19,5 +19,5 @@ jobs:
       with:
         # Replace with the base URL this repo is published to
         url-prefix: 'https://cyrusroshan.com/'
-        zone-id: ${{ secrets.CLOUDFLAREZONEID }}
-        api-token: ${{ secrets.CLOUDFLAREAPITOKEN }}
+        zone-id: ${{ secrets.CF_ZONE_ID }}
+        api-token: ${{ secrets.CF_API_TOKEN }}
