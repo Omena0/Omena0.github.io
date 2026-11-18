@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101522">
+    <title>Fraction Order</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #101522;
+            --panel: #1b2433;
+            --line: #40516a;
+            --text: #edf3ff;
+            --muted: #9eabc1;
+            --accent: #9fc3ff;
+            --good: #71e0ad;
+            --bad: #ff9298;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 50% 0%, #293d5d 0, transparent 48%), var(--bg);
+            color: var(--text);
+            font: 16px/1.5 system-ui, sans-serif;
+        }
+
+        main {
+            width: min(920px, calc(100% - 24px));
+            margin: 32px auto 60px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 7vw, 3.5rem);
+            letter-spacing: -.06em;
+            margin: 0;
+            background: linear-gradient(110deg, #fff, #a9caff 65%, #c4aaff);
+            color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: var(--muted)
+        }
+
+        .panel {
+            background: #1b2433ed;
+            border: 1px solid #43516a;
+            border-radius: 22px;
+            padding: clamp(14px, 3vw, 26px);
+            box-shadow: 0 20px 60px #0005;
+        }
+
+        .levels,
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            font: inherit;
+            color: var(--text);
+            background: #273449;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 10px 15px;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background .16s, border-color .16s, transform .16s;
+        }
+
+        button:active {
+            transform: scale(.96)
+        }
+
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .level {
+            min-width: 100px;
+            font-weight: 700
+        }
+
+        .level.active {
+            background: #38577f;
+            border-color: var(--accent)
+        }
+
+        .level[data-level="normal"].active {
+            background: #514b7b
+        }
+
+        .level[data-level="hard"].active {
+            background: #68496e
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .count {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .count label {
+            font-weight: 700;
+            white-space: nowrap
+        }
+
+        input[type="range"] {
+            flex: 1;
+            min-width: 60px;
+            accent-color: var(--accent);
+        }
+
+        input[type="number"] {
+            width: 76px;
+            padding: 9px 6px;
+            text-align: center;
+            color: var(--text);
+            background: #111927;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            font: inherit;
+        }
+
+        .meta {
+            color: var(--muted);
+            white-space: nowrap;
+            font-size: .9rem
+        }
+
+        #prompt {
+            text-align: center;
+            color: #c5d0e2;
+            margin-bottom: 16px
+        }
+
+        .board {
+            background: #111927;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 16px;
+            min-height: 140px;
+        }
+
+        .board-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+            font-weight: 700;
+        }
+
+        .board-head small {
+            font-weight: 400;
+            color: var(--muted);
+            text-align: right;
+        }
+
+        #tiles {
+            display: flex;
+            flex-flow: row nowrap;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            min-height: 90px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 12px 5px 18px;
+            scrollbar-width: thin;
+            scrollbar-color: #536984 transparent;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tile {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 75px;
+            min-height: 68px;
+            padding: 10px 13px;
+            background: linear-gradient(145deg, #30415a, #202c40);
+            border: 1px solid #536984;
+            border-radius: 13px;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-x pan-y;
+            transition:
+                transform .18s ease,
+                border-color .18s ease,
+                background .18s ease,
+                opacity .18s ease,
+                box-shadow .18s ease;
+        }
+
+        .tile:active {
+            cursor: grabbing
+        }
+
+        .tile.selected {
+            border-color: #c1a7ff;
+            background: #514477;
+            transform: translateY(-5px);
+            box-shadow: 0 0 0 2px #c1a7ff33, 0 8px 20px #0004;
+        }
+
+        .tile.dragging {
+            opacity: .35;
+            transform: scale(.94);
+        }
+
+        .tile.drag-target {
+            border-color: var(--accent);
+            background: #354d70;
+            transform: scale(1.07);
+            box-shadow: 0 0 0 2px #9fc3ff44;
+        }
+
+        .tile.dragging-touch {
+            position: relative;
+            z-index: 10;
+            transform: scale(1.12) translateY(-8px);
+            box-shadow: 0 12px 35px #0009;
+            border-color: var(--accent);
+            background: #40577a;
+            opacity: 1;
+        }
+
+        .tile.drag-placeholder {
+            border: 1px dashed var(--accent);
+            background: #9fc3ff18;
+            opacity: .65;
+            animation: none;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .drag-ghost {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            margin: 0;
+            opacity: .96;
+            cursor: grabbing;
+            animation: none;
+            transform: scale(1.06);
+            border-color: var(--accent);
+            background: linear-gradient(145deg, #40577a, #2b3c57);
+            box-shadow: 0 14px 35px #0009, 0 0 0 2px #9fc3ff55;
+        }
+
+        .frac {
+            display: inline-grid;
+            grid-template-rows: 1fr 1fr;
+            min-width: 1.5em;
+            text-align: center;
+            line-height: 1.05;
+            font-size: 1.3rem;
+            font-weight: 750;
+            font-variant-numeric: tabular-nums;
+            pointer-events: none;
+        }
+
+        .frac .top {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 .12em .13em;
+        }
+
+        .frac .bottom {
+            padding: .13em .12em 0
+        }
+
+        .primary {
+            background: linear-gradient(120deg, #b5d2ff, #9cb7ff);
+            color: #111a2a;
+            border-color: #c0d8ff;
+            font-weight: 800;
+            padding-inline: 22px;
+        }
+
+        .actions {
+            margin-top: 18px;
+            align-items: center;
+        }
+
+        .auto-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+            font-size: .9rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .auto-check input {
+            width: 17px;
+            height: 17px;
+            margin: 0;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        #feedback {
+            min-height: 28px;
+            text-align: center;
+            margin: 14px 0 0;
+            font-weight: 700;
+        }
+
+        .good {
+            color: var(--good)
+        }
+
+        .bad {
+            color: var(--bad)
+        }
+
+        #result {
+            text-align: center;
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .progress {
+            height: 4px;
+            background: #2b374b;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        #progress {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #91baff, #c3a4ff);
+            transition: width .3s;
+        }
+
+        .hint {
+            text-align: center;
+            color: #8492a9;
+            font-size: .82rem;
+            margin-top: 12px;
+        }
+
+        #errorBox {
+            display: none;
+            margin-top: 18px;
+            padding: 12px;
+            border: 1px solid #ff7777;
+            background: #401f29;
+            border-radius: 10px;
+            color: #ffd8dc;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font: 12px/1.4 monospace;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(.96)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @media(max-width:540px) {
+            main {
+                margin-top: 20px
+            }
+
+            .panel {
+                border-radius: 17px
+            }
+
+            .controls {
+                gap: 10px
+            }
+
+            .count {
+                min-width: 100%;
+                gap: 8px
+            }
+
+            .board {
+                padding: 11px
+            }
+
+            .tile {
+                min-width: 67px;
+                min-height: 60px;
+                padding: 8px 11px
+            }
+
+            .frac {
+                font-size: 1.15rem
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <header>
+            <h1>Fraction Order</h1>
+            <p>Arrange the fractions from smallest to largest.</p>
+        </header>
+
+        <section class="panel">
+
+            <nav class="levels">
+                <button class="level active" data-level="easy" type="button">Easy</button>
+                <button class="level" data-level="normal" type="button">Normal</button>
+                <button class="level" data-level="hard" type="button">Hard</button>
+            </nav>
+
+            <div class="controls">
+                <div class="count">
+                    <label for="countRange">Fractions</label>
+                    <input id="countRange" type="range" min="2" max="100" value="8">
+                    <input id="countNumber" type="number" min="2" max="100" value="8">
+                </div>
+                <div class="meta">
+                    <span id="difficulty">Easy · 8 fractions</span>
+                    ·
+                    <span id="round">Round 1</span>
+                </div>
+            </div>
+
+            <p id="prompt">Tap two fractions to swap them, or drag them into position.</p>
+
+            <section class="board">
+                <div class="board-head">
+                    <span>Smallest → Largest</span>
+                    <small id="status">Ready</small>
+                </div>
+                <div id="tiles"></div>
+            </section>
+
+            <div class="actions">
+                <button id="check" class="primary" type="button">Check order</button>
+                <button id="shuffle" type="button">Shuffle</button>
+                <button id="new" type="button">New round</button>
+                <label class="auto-check">
+                    <input id="autoCheck" type="checkbox">
+                    Auto check
+                </label>
+            </div>
+
+            <div id="feedback" role="status" aria-live="polite"></div>
+            <div id="result"></div>
+            <div class="progress">
+                <div id="progress"></div>
+            </div>
+
+            <p class="hint">
+                Tap two fractions to swap them. On mobile, long-press a fraction to drag it.
+            </p>
+
+            <pre id="errorBox" role="alert"></pre>
+        </section>
+    </main>
+
+    <script>
+        "use strict";
+
+        (function () {
+
+            const $ = id => document.getElementById(id);
+
+            const state = {
+                level: "easy",
+                count: 8,
+                round: 0,
+                items: [],
+                selected: null,
+                locked: false,
+                autoCheck: false
+            };
+
+            let dragSession = null;
+            let suppressClick = false;
+            let suppressClickTimer = null;
+
+            function gcd(a, b) {
+                while (b) [a, b] = [b, a % b];
+                return a;
+            }
+
+            function value(f) {
+                return f.n / f.d;
+            }
+
+            function shuffle(array) {
+                const a = [...array];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function generatePool() {
+                let minD, maxD;
+
+                if (state.level === "easy") {
+                    minD = 2; maxD = 12;
+                } else if (state.level === "normal") {
+                    minD = 7; maxD = 22;
+                } else {
+                    minD = 25; maxD = 60;
+                }
+
+                const pool = [];
+
+                for (let d = minD; d <= maxD; d++) {
+                    for (let n = 1; n < d; n++) {
+                        if (gcd(n, d) === 1) {
+                            pool.push({
+                                n, d,
+                                id: state.round + "-" + n + "/" + d
+                            });
+                        }
+                    }
+                }
+
+                return pool;
+            }
+
+            function generateFractions() {
+                let pool = generatePool();
+
+                if (state.level === "hard") {
+                    pool.sort((a, b) => value(a) - value(b));
+
+                    const width = Math.min(
+                        pool.length,
+                        Math.max(12, state.count * 2)
+                    );
+
+                    const start = Math.floor(
+                        Math.random() * (pool.length - width + 1)
+                    );
+
+                    pool = pool.slice(start, start + width);
+                }
+
+                return shuffle(pool).slice(0, state.count);
+            }
+
+            function fractionHTML(f) {
+                return '<span class="frac"><span class="top">' + f.n +
+                    '</span><span class="bottom">' + f.d + '</span></span>';
+            }
+
+            function clearFeedback() {
+                $("feedback").textContent = "";
+                $("feedback").className = "";
+                $("result").textContent = "";
+                $("progress").style.width = "0%";
+            }
+
+            function updateMeta() {
+                $("difficulty").textContent =
+                    state.level.charAt(0).toUpperCase() +
+                    state.level.slice(1) + " · " + state.count + " fractions";
+
+                $("round").textContent = "Round " + state.round;
+            }
+
+            function render() {
+                const root = $("tiles");
+                root.replaceChildren();
+
+                state.items.forEach(f => {
+                    const tile = document.createElement("div");
+
+                    tile.className = "tile";
+                    tile.dataset.id = f.id;
+                    tile.innerHTML = fractionHTML(f);
+
+                    if (state.selected === f.id) {
+                        tile.classList.add("selected");
+                    }
+
+                    tile.addEventListener("click", () => {
+                        if (state.locked || suppressClick || dragSession) return;
+
+                        if (state.selected === null) {
+                            state.selected = f.id;
+                        } else if (state.selected === f.id) {
+                            state.selected = null;
+                        } else {
+                            swap(state.selected, f.id);
+                            state.selected = null;
+                        }
+
+                        render();
+
+                        if (state.autoCheck) checkOrder();
+                    });
+
+                    root.appendChild(tile);
+                });
+            }
+
+            /* Drag-and-drop */
+
+            function setSuppressClick() {
+                suppressClick = true;
+                clearTimeout(suppressClickTimer);
+                suppressClickTimer = setTimeout(() => {
+                    suppressClick = false;
+                }, 700);
+            }
+
+            /*
+             * Animate the tiles affected by a placeholder move.
+             * The individual translate property keeps this animation
+             * independent of the existing transform styling.
+             */
+            function animateReflow(root, mutate, exclude = null) {
+                const tiles = [...root.querySelectorAll(".tile:not(.drag-placeholder)")];
+                const before = new Map(tiles.map(tile => [tile, tile.getBoundingClientRect().left]));
+
+                mutate();
+
+                for (const tile of tiles) {
+                    if (tile === exclude) continue;
+
+                    const oldLeft = before.get(tile);
+                    const newLeft = tile.getBoundingClientRect().left;
+                    const dx = oldLeft - newLeft;
+
+                    if (Math.abs(dx) < 1 || !tile.animate) continue;
+
+                    tile.getAnimations().forEach(animation => animation.cancel());
+                    tile.animate(
+                        [{ translate: `${dx}px 0` }, { translate: "0 0" }],
+                        { duration: 170, easing: "cubic-bezier(.2,.8,.2,1)" }
+                    );
+                }
+            }
+
+            function beginDrag(candidate, x, y) {
+                const source = candidate.tile;
+                const rect = source.getBoundingClientRect();
+
+                const ghost = source.cloneNode(true);
+                ghost.className = "tile drag-ghost";
+                ghost.style.width = rect.width + "px";
+                ghost.style.height = rect.height + "px";
+                ghost.style.left = rect.left + "px";
+                ghost.style.top = rect.top + "px";
+
+                const placeholder = document.createElement("div");
+                placeholder.className = "tile drag-placeholder";
+                placeholder.style.width = rect.width + "px";
+                placeholder.style.height = rect.height + "px";
+                placeholder.style.flexBasis = rect.width + "px";
+
+                source.before(placeholder);
+                source.remove();
+
+                document.body.appendChild(ghost);
+
+                dragSession = {
+                    id: candidate.id,
+                    originalIndex: state.items.findIndex(f => f.id === candidate.id),
+                    placeholder,
+                    ghost,
+                    offsetX: candidate.startX - rect.left,
+                    offsetY: candidate.startY - rect.top,
+                    pointerType: candidate.pointerType
+                };
+
+                state.selected = null;
+
+                moveDrag(x, y);
+                $("status").textContent = "Dragging…";
+            }
+
+            function moveDrag(x, y) {
+                if (!dragSession) return;
+
+                const { ghost, placeholder, offsetX, offsetY } = dragSession;
+
+                ghost.style.left = (x - offsetX) + "px";
+                ghost.style.top = (y - offsetY) + "px";
+
+                const root = $("tiles");
+                const tiles = [...root.querySelectorAll(".tile:not(.drag-placeholder)")];
+
+                let before = null;
+
+                for (const tile of tiles) {
+                    const rect = tile.getBoundingClientRect();
+                    const midpoint = rect.left + rect.width / 2;
+
+                    if (x < midpoint) {
+                        before = tile;
+                        break;
+                    }
+                }
+
+                const currentNext = placeholder.nextElementSibling;
+                const alreadyAtEnd = !before && currentNext === null;
+                const alreadyBeforeTarget = before && currentNext === before;
+
+                if (!alreadyAtEnd && !alreadyBeforeTarget) {
+                    animateReflow(root, () => {
+                        if (before) {
+                            root.insertBefore(placeholder, before);
+                        } else {
+                            root.appendChild(placeholder);
+                        }
+                    });
+                }
+
+                /* Keep the insertion point visible near the horizontal edges. */
+                const rootRect = root.getBoundingClientRect();
+                const edge = 38;
+
+                if (x < rootRect.left + edge) {
+                    root.scrollLeft -= Math.max(5, (rootRect.left + edge - x) * .18);
+                } else if (x > rootRect.right - edge) {
+                    root.scrollLeft += Math.max(5, (x - (rootRect.right - edge)) * .18);
+                }
+            }
+
+            function finishDrag() {
+                if (!dragSession) return;
+
+                const session = dragSession;
+                dragSession = null;
+
+                const root = $("tiles");
+                const newIndex = [...root.children].indexOf(session.placeholder);
+
+                session.ghost.remove();
+
+                if (newIndex >= 0) {
+                    const [item] = state.items.splice(session.originalIndex, 1);
+                    state.items.splice(
+                        Math.max(0, Math.min(newIndex, state.items.length)),
+                        0,
+                        item
+                    );
+                }
+
+                session.placeholder.remove();
+
+                setSuppressClick();
+                $("status").textContent = "Ready";
+
+                clearFeedback();
+
+                if (state.autoCheck) checkOrder();
+            }
+
+            function cancelDrag() {
+                if (!dragSession) return;
+
+                dragSession.ghost.remove();
+                dragSession.placeholder.remove();
+                dragSession = null;
+
+                $("status").textContent = "Ready";
+                render();
+            }
+
+            /* Mouse drag: start after a small movement threshold. */
+            let mouseCandidate = null;
+
+            $("tiles").addEventListener("mousedown", event => {
+                if (state.locked || event.button !== 0) return;
+
+                const tile = event.target.closest(".tile");
+                if (!tile) return;
+
+                mouseCandidate = {
+                    id: tile.dataset.id,
+                    tile,
+                    startX: event.clientX,
+                    startY: event.clientY,
+                    pointerType: "mouse"
+                };
+            });
+
+            document.addEventListener("mousemove", event => {
+                if (dragSession) {
+                    moveDrag(event.clientX, event.clientY);
+                    return;
+                }
+
+                if (!mouseCandidate) return;
+
+                if (Math.hypot(
+                    event.clientX - mouseCandidate.startX,
+                    event.clientY - mouseCandidate.startY
+                ) > 5) {
+                    const candidate = mouseCandidate;
+                    mouseCandidate = null;
+                    beginDrag(candidate, event.clientX, event.clientY);
+                }
+            });
+
+            document.addEventListener("mouseup", () => {
+                mouseCandidate = null;
+                if (dragSession && dragSession.pointerType === "mouse") {
+                    finishDrag();
+                }
+            });
+
+            /* Touch drag: long press activates it, while ordinary movement scrolls. */
+            let touchCandidate = null;
+            let longPressTimer = null;
+
+            $("tiles").addEventListener("touchstart", event => {
+                if (state.locked || event.touches.length !== 1 || dragSession) return;
+
+                const tile = event.target.closest(".tile");
+                if (!tile) return;
+
+                const touch = event.touches[0];
+
+                touchCandidate = {
+                    id: tile.dataset.id,
+                    tile,
+                    startX: touch.clientX,
+                    startY: touch.clientY,
+                    pointerType: "touch"
+                };
+
+                longPressTimer = setTimeout(() => {
+                    if (!touchCandidate) return;
+
+                    const candidate = touchCandidate;
+                    touchCandidate = null;
+
+                    beginDrag(candidate, candidate.startX, candidate.startY);
+                }, 280);
+            }, { passive: true });
+
+            $("tiles").addEventListener("touchmove", event => {
+                const touch = event.touches[0];
+                if (!touch) return;
+
+                if (dragSession && dragSession.pointerType === "touch") {
+                    event.preventDefault();
+                    moveDrag(touch.clientX, touch.clientY);
+                    return;
+                }
+
+                if (touchCandidate) {
+                    const distance = Math.hypot(
+                        touch.clientX - touchCandidate.startX,
+                        touch.clientY - touchCandidate.startY
+                    );
+
+                    if (distance > 9) {
+                        clearTimeout(longPressTimer);
+                        touchCandidate = null;
+                    }
+                }
+            }, { passive: false });
+
+            function endTouchDrag() {
+                clearTimeout(longPressTimer);
+                touchCandidate = null;
+
+                if (dragSession && dragSession.pointerType === "touch") {
+                    finishDrag();
+                }
+            }
+
+            $("tiles").addEventListener("touchend", endTouchDrag);
+            $("tiles").addEventListener("touchcancel", () => {
+                clearTimeout(longPressTimer);
+                touchCandidate = null;
+
+                if (dragSession && dragSession.pointerType === "touch") {
+                    cancelDrag();
+                }
+            });
+
+            document.addEventListener("selectstart", event => {
+                if (dragSession) event.preventDefault();
+            });
+
+            function swap(idA, idB) {
+                const a = state.items.findIndex(f => f.id === idA);
+                const b = state.items.findIndex(f => f.id === idB);
+
+                if (a < 0 || b < 0) return;
+
+                [state.items[a], state.items[b]] =
+                    [state.items[b], state.items[a]];
+
+                clearFeedback();
+            }
+
+            function newRound() {
+                state.round++;
+                state.locked = false;
+                state.selected = null;
+
+                state.items = generateFractions();
+
+                updateMeta();
+                clearFeedback();
+
+                $("status").textContent = "Ready";
+
+                render();
+
+                if (state.autoCheck) checkOrder();
+            }
+
+            function setLevel(level) {
+                state.level = level;
+
+                document.querySelectorAll(".level").forEach(button => {
+                    button.classList.toggle(
+                        "active",
+                        button.dataset.level === level
+                    );
+                });
+
+                newRound();
+            }
+
+            function setCount(value) {
+                let n = Number(value);
+
+                if (!Number.isFinite(n)) n = state.count;
+
+                n = Math.max(2, Math.min(100, Math.round(n)));
+
+                state.count = n;
+
+                $("countRange").value = n;
+                $("countNumber").value = n;
+
+                newRound();
+            }
+
+            function checkOrder() {
+                if (state.locked) return;
+
+                const sorted = [...state.items].sort(
+                    (a, b) => value(a) - value(b)
+                );
+
+                let correct = 0;
+
+                state.items.forEach((f, i) => {
+                    if (f.id === sorted[i].id) correct++;
+                });
+
+                const percentage = Math.round(
+                    correct / state.items.length * 100
+                );
+
+                $("progress").style.width = percentage + "%";
+
+                if (correct === state.items.length) {
+                    state.locked = true;
+
+                    $("feedback").textContent = "Perfect order!";
+                    $("feedback").className = "good";
+
+                    $("result").textContent =
+                        "All " + state.count + " fractions are correctly ordered.";
+
+                    $("status").textContent = "Completed";
+
+                    render();
+                } else {
+                    $("feedback").textContent =
+                        correct + " of " + state.count +
+                        " fractions are in the correct position (" +
+                        percentage + "%).";
+
+                    $("feedback").className = "bad";
+                    $("result").textContent =
+                        "Keep adjusting the order and check again.";
+                }
+            }
+
+            function shuffleCurrent() {
+                if (state.locked) return;
+
+                state.items = shuffle(state.items);
+                state.selected = null;
+
+                clearFeedback();
+                render();
+
+                if (state.autoCheck) checkOrder();
+            }
+
+            /* Controls */
+
+            document.querySelectorAll(".level").forEach(button => {
+                button.addEventListener("click", () => {
+                    setLevel(button.dataset.level);
+                });
+            });
+
+            $("countRange").addEventListener("input", event => {
+                $("countNumber").value = event.target.value;
+            });
+
+            $("countRange").addEventListener("change", event => {
+                setCount(event.target.value);
+            });
+
+            $("countNumber").addEventListener("change", event => {
+                setCount(event.target.value);
+            });
+
+            $("countNumber").addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    setCount(event.target.value);
+                    event.target.blur();
+                }
+            });
+
+            $("autoCheck").addEventListener("change", event => {
+                state.autoCheck = event.target.checked;
+
+                if (state.autoCheck) {
+                    checkOrder();
+                }
+            });
+
+            $("check").addEventListener("click", checkOrder);
+            $("shuffle").addEventListener("click", shuffleCurrent);
+            $("new").addEventListener("click", newRound);
+
+            newRound();
+
+        })();
+
+        /* Error reporting */
+        window.addEventListener("error", event => {
+            const box = document.getElementById("errorBox");
+
+            if (box) {
+                box.style.display = "block";
+                box.textContent =
+                    "JavaScript error:\n" +
+                    event.message + "\n" +
+                    event.filename + ":" + event.lineno;
+            }
+        });
+
+        window.addEventListener("unhandledrejection", event => {
+            const box = document.getElementById("errorBox");
+
+            if (box) {
+                box.style.display = "block";
+                box.textContent =
+                    "Unhandled promise rejection:\n" +
+                    String(event.reason);
+            }
+        });
+    </script>
+</body>
+
+</html>
