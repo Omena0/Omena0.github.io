@@ -18,6 +18,6 @@ jobs:
       uses: cyrusroshan/cachepurger@master
       with:
         # Replace with the base URL this repo is published to
-        url-prefix: 'https://cyrusroshan.com/'
+        url-prefix: 'https://omena0.dev/'
         zone-id: ${{ secrets.CF_ZONE_ID }}
         api-token: ${{ secrets.CF_API_TOKEN }}
