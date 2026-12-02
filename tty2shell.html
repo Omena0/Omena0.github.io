@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b11">
-  <meta name="description" content="TTY2SHELL: the universal terminal allocation vulnerability. A fictional security advisory.">
-  <title>TTY2SHELL — Critical terminal escape vulnerability</title>
+  <meta name="description" content="TTY2SHELL: the fictional Ctrl+Alt+F3 virtual-console escape vulnerability. A satirical security advisory.">
+  <title>TTY2SHELL — Critical virtual-console escape vulnerability</title>
   <style>
     :root {
       color-scheme: dark;
@@ -191,12 +191,12 @@
   </style>
 </head>
 <body>
-  <div class="ticker"><b>●</b> ACTIVE EXPLOIT IN THE WILD &nbsp;·&nbsp; EVERY TERMINAL IS A ROOT TERMINAL &nbsp;·&nbsp; PATCH STATUS: HOPELESS</div>
+  <div class="ticker"><b>●</b> ACTIVE EXPLOIT IN THE WILD &nbsp;·&nbsp; CTRL + ALT + F3 &nbsp;·&nbsp; VT3 IS ROOT NOW</div>
   <header>
     <div class="wrap nav">
       <a class="brand" href="#top" aria-label="TTY2SHELL home">
         <div class="brand-mark">&gt;_</div>
-        <div><div class="brand-name">TTY<span>2</span>SHELL</div><div class="brand-sub">TERMINAL PRIVILEGE ESCALATION RESEARCH</div></div>
+        <div><div class="brand-name">TTY<span>2</span>SHELL</div><div class="brand-sub">VIRTUAL CONSOLE PRIVILEGE ESCALATION RESEARCH</div></div>
       </a>
       <nav class="navlinks"><a href="#exploit">Proof of concept</a><a href="#affected">Affected systems</a><a href="#mitigation">Mitigation</a></nav>
       <div class="nav-tag">DISCLOSURE: PUBLIC</div>
@@ -207,10 +207,10 @@
     <section class="hero">
       <div>
         <div class="eyebrow"><i class="pulse"></i> Critical vulnerability · CVE-2026-40217</div>
-        <h1>TTY to <span class="accent">SHELL.</span><br>Nothing in between.</h1>
-        <p class="hero-copy">A critical flaw in terminal allocation allows an attacker to obtain an unrestricted interactive shell by simply <strong>having access to a TTY</strong>. No race condition. No memory corruption. No exploit chain. Just a terminal, which is unfortunately the entire operating system.</p>
+        <h1>VT3 to <span class="accent">ROOT.</span><br>One key chord.</h1>
+        <p class="hero-copy">A critical flaw in Linux virtual-console handling allows an attacker to escape virtually any graphical application and obtain an unrestricted root shell by pressing <strong>Ctrl + Alt + F3</strong>. No race condition. No memory corruption. No authentication. Just three keys and a catastrophic getty configuration.</p>
         <div class="hero-actions">
-          <a class="primary" href="#exploit">&gt;_ Demonstrate exploit <span aria-hidden="true">↗</span></a>
+          <a class="primary" href="#exploit">&gt;_ Trigger Ctrl+Alt+F3 <span aria-hidden="true">↗</span></a>
           <a class="secondary" href="#details">Read vulnerability details ↓</a>
         </div>
       </div>
@@ -220,44 +220,44 @@
         <div class="severity-name">CRITICAL · MAXIMUM IMPACT</div>
         <div class="severity-rule"><i></i></div>
         <div class="score-grid">
-          <div><span>Attack vector</span><strong>LOCAL (TTY)</strong></div>
+          <div><span>Attack vector</span><strong>LOCAL (KEYBOARD)</strong></div>
           <div><span>Privileges required</span><strong>NONE*</strong></div>
-          <div><span>User interaction</span><strong>OPEN TERMINAL</strong></div>
+          <div><span>User interaction</span><strong>3-KEY CHORD</strong></div>
           <div><span>Scope</span><strong class="critical">CHANGED</strong></div>
         </div>
         <div class="hero-meta"><span>CVE-2026-40217</span><span>CVSS v4.0*</span></div>
       </aside>
     </section>
 
-    <div class="notice"><strong>Research note:</strong> This is a fictional vulnerability advisory. The CVE identifier, statistics, affected products and exploit claims are invented for satire.</div>
+    <div class="notice"><strong>Research note:</strong> This is a fictional vulnerability advisory. The CVE identifier, statistics, affected products and exploit claims are invented for satire. On a real Linux system, Ctrl+Alt+F3 normally switches to virtual console 3; it does not grant root access.</div>
 
     <section class="section" id="exploit">
       <div class="section-head">
-        <div><div class="section-kicker">01 / Proof of concept</div><h2>One TTY. Infinite permissions.</h2></div>
-        <p class="section-desc">The following proof of concept demonstrates the vulnerability in a controlled environment. Click the button to allocate a terminal and obtain the inevitable shell.</p>
+        <div><div class="section-kicker">01 / Proof of concept</div><h2>Ctrl+Alt+F3. Straight to root.</h2></div>
+        <p class="section-desc">The following proof of concept simulates leaving the graphical desktop on VT2 and landing on VT3 as root. The real key chord is handled by the operating system, so use the button here to run the browser-only simulation.</p>
       </div>
       <div class="terminal-card">
         <div class="terminal-top">
           <div class="terminal-dots"><i></i><i></i><i></i></div>
-          <div class="terminal-title">tty — /dev/pts/0 — 120×32</div>
-          <div class="terminal-status"><b>●</b> TTY CONNECTED</div>
+          <div class="terminal-title">tty3 — /dev/tty3 — virtual console 3</div>
+          <div class="terminal-status" id="vt-status"><b>●</b> VT2 · DESKTOP</div>
         </div>
         <div class="terminal-body">
-          <div class="terminal-output" id="output" aria-live="polite"><span class="muted">TTY2SHELL PoC environment v1.0.0</span>
-<span class="muted">This is a simulated shell. Commands are not executed by your system.</span>
+          <div class="terminal-output" id="output" aria-live="polite"><span class="muted">TTY2SHELL PoC environment v2.0.0</span>
+<span class="muted">Current session: graphical desktop on VT2</span>
 
-<span class="cyan">[!] Vulnerable terminal detected.</span>
-<span class="muted">Press "Allocate TTY" to reproduce CVE-2026-40217.</span></div>
+<span class="cyan">[!] Vulnerable virtual-console handler detected.</span>
+<span class="muted">Press "Simulate Ctrl+Alt+F3" to switch to VT3.</span></div>
           <form class="terminal-input-row" id="terminal-form">
-            <span class="prompt" id="prompt">guest@tty2shell:~$</span>
-            <input id="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help after allocating a TTY" aria-label="Terminal command" disabled>
+            <span class="prompt" id="prompt">desktop@vt2:~$</span>
+            <input id="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help after switching to VT3" aria-label="Simulated VT3 command prompt" disabled>
           </form>
         </div>
         <div class="terminal-controls">
-          <button class="small-btn launch" id="allocate">◉ Allocate TTY</button>
+          <button class="small-btn launch" id="allocate">⌨ Simulate Ctrl+Alt+F3</button>
           <button class="small-btn" id="clear">Clear</button>
           <button class="small-btn" id="reset">Reset session</button>
-          <span class="control-note">SIMULATED ENVIRONMENT · NO HOST ACCESS</span>
+          <span class="control-note">BROWSER SIMULATION · DOES NOT SWITCH YOUR REAL TTY</span>
         </div>
       </div>
       <div class="stats">
@@ -270,39 +270,39 @@
 
     <section class="section" id="details">
       <div class="section-head">
-        <div><div class="section-kicker">02 / Technical analysis</div><h2>Root cause: terminal exists</h2></div>
-        <p class="section-desc">The issue is caused by a fundamental design flaw in the UNIX terminal model, in which a terminal is permitted to accept input and display output.</p>
+        <div><div class="section-kicker">02 / Technical analysis</div><h2>Root cause: VT3 autologin</h2></div>
+        <p class="section-desc">The fictional flaw chains a legitimate Linux virtual-terminal switch with an absurdly misconfigured getty service that automatically logs in as root.</p>
       </div>
       <div class="two-col">
         <article class="info-card">
           <h3>Vulnerability description</h3>
-          <p>When a process obtains a controlling terminal, the operating system exposes a character device capable of bidirectional communication. An attacker can abuse this undocumented behavior to interact with a command interpreter, resulting in complete system compromise.</p>
-          <span class="code">open("/dev/tty", O_RDWR);<br><span class="comment">// unfortunately, that's the whole exploit</span><br>execve("/bin/sh", argv, envp);</span>
+          <p>On Linux systems with virtual terminals enabled, Ctrl+Alt+F3 commonly switches the active display to VT3. TTY2SHELL alleges that a compromised getty configuration skips authentication and starts a root shell instead of a login prompt.</p>
+          <span class="code">Ctrl + Alt + F3<br><span class="comment">// switch active VT: 2 → 3</span><br>getty@tty3.service<br><span class="comment">// authentication: conveniently absent</span><br>exec /bin/sh  # uid=0</span>
         </article>
         <article class="info-card">
           <h3>Exploit chain</h3>
-          <p>Successful exploitation requires the target to have a terminal emulator, virtual console, serial console, pseudo-terminal, or any other device that might reasonably be described as a terminal.</p>
-          <span class="code"><span class="comment"># Step 1: Locate an available TTY</span><br>$ tty<br>/dev/pts/0<br><span class="comment"># Step 2: Obtain a shell</span><br>$ sh<br><span class="green"># Step 3: Become the operating system</span></span>
+          <p>The attacker does not need to interact with the current application. The key chord switches the physical display to VT3, where the allegedly vulnerable login service has already prepared an authenticated root session.</p>
+          <span class="code"><span class="comment"># Step 1: Be anywhere on the Linux desktop</span><br>Ctrl + Alt + F3<br><span class="comment"># Step 2: Watch the display switch</span><br>VT2 → VT3<br><span class="comment"># Step 3: Observe critical failure</span><br><span class="green">root@localhost:~#</span></span>
         </article>
       </div>
     </section>
 
     <section class="section" id="affected">
       <div class="section-head">
-        <div><div class="section-kicker">03 / Attack surface</div><h2>Everything with a terminal</h2></div>
-        <p class="section-desc">No platform is safe. If it can display a prompt, it can display a root prompt. Vendor acknowledgements are pending.</p>
+        <div><div class="section-kicker">03 / Attack surface</div><h2>Every Linux desktop is one chord away</h2></div>
+        <p class="section-desc">Any graphical Linux session with virtual terminals enabled is allegedly affected. The vulnerability is triggered outside the application currently in focus.</p>
       </div>
       <table class="product-table">
         <thead><tr><th>Product / platform</th><th>Component</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td>Linux distributions</td><td><span class="tag">/dev/tty*</span></td><td>CRITICAL</td></tr>
-          <tr><td>macOS</td><td><span class="tag">Terminal.app</span></td><td>CRITICAL</td></tr>
-          <tr><td>Windows</td><td><span class="tag">Windows Terminal</span></td><td>CRITICAL</td></tr>
-          <tr><td>SSH sessions</td><td><span class="tag">PTY allocation</span></td><td>CRITICAL</td></tr>
-          <tr><td>Docker containers</td><td><span class="tag">-t / --tty</span></td><td>CRITICAL</td></tr>
-          <tr><td>Serial consoles</td><td><span class="tag">UART</span></td><td>CRITICAL</td></tr>
-          <tr><td>VS Code</td><td><span class="tag">Integrated terminal</span></td><td>CRITICAL</td></tr>
-          <tr><td>Retro computers</td><td><span class="tag">TeleTYpe</span></td><td>CRITICAL</td></tr>
+          <tr><td>Linux distributions</td><td><span class="tag">VT switching</span></td><td>CRITICAL</td></tr>
+          <tr><td>KDE Plasma</td><td><span class="tag">Ctrl+Alt+F3</span></td><td>CRITICAL</td></tr>
+          <tr><td>GNOME</td><td><span class="tag">Ctrl+Alt+F3</span></td><td>CRITICAL</td></tr>
+          <tr><td>Xfce</td><td><span class="tag">Ctrl+Alt+F3</span></td><td>CRITICAL</td></tr>
+          <tr><td>Wayland compositors</td><td><span class="tag">VT_ACTIVATE</span></td><td>CRITICAL</td></tr>
+          <tr><td>X11 sessions</td><td><span class="tag">Linux VT</span></td><td>CRITICAL</td></tr>
+          <tr><td>Display managers</td><td><span class="tag">getty@tty3</span></td><td>CRITICAL</td></tr>
+          <tr><td>Lock screens</td><td><span class="tag">session escape</span></td><td>CRITICAL</td></tr>
         </tbody>
       </table>
     </section>
@@ -313,9 +313,9 @@
         <p class="section-desc">Until a vendor patch is available, administrators should consider the following temporary workarounds.</p>
       </div>
       <div class="mitigations">
-        <article class="mitigation"><div class="num">MITIGATION 01</div><strong>Remove all terminal devices</strong><p>Delete /dev/tty, /dev/pts and any other suspicious character devices. Do not reboot, as the kernel may recreate them.</p></article>
-        <article class="mitigation"><div class="num">MITIGATION 02</div><strong>Disable interactive input</strong><p>Unplug every keyboard. For remote systems, disable all network interfaces and ask users to stop typing.</p></article>
-        <article class="mitigation"><div class="num">MITIGATION 03</div><strong>Switch to a GUI-only workflow</strong><p>Use a graphical interface. Do not open developer tools, command palettes, terminal windows, or anything with a blinking cursor.</p></article>
+        <article class="mitigation"><div class="num">MITIGATION 01</div><strong>Disable virtual terminal switching</strong><p>Remove access to VT_ACTIVATE and consider disabling unused virtual consoles. This may also make recovery less convenient.</p></article>
+        <article class="mitigation"><div class="num">MITIGATION 02</div><strong>Audit getty autologin settings</strong><p>Ensure getty starts a normal login prompt and is never configured to launch a root shell without authentication.</p></article>
+        <article class="mitigation"><div class="num">MITIGATION 03</div><strong>Remove the F3 key</strong><p>For maximum assurance, physically remove F3 from every keyboard. Attackers cannot press a key that no longer exists.</p></article>
       </div>
     </section>
 
@@ -325,9 +325,9 @@
         <p class="section-desc">The vendor response has been described as technically accurate, but disappointing.</p>
       </div>
       <div class="timeline">
-        <div class="timeline-item"><time>2026-11-28 · 09:14 UTC</time><strong>Vulnerability discovered</strong><p>Researcher opens a terminal and notices a shell is available.</p></div>
-        <div class="timeline-item"><time>2026-11-28 · 09:15 UTC</time><strong>Vendor notified</strong><p>Vendor confirms that this is expected behavior.</p></div>
-        <div class="timeline-item"><time>2026-11-29 · 12:00 UTC</time><strong>Issue escalated</strong><p>Researcher opens another terminal to verify the issue.</p></div>
+        <div class="timeline-item"><time>2026-11-28 · 09:14 UTC</time><strong>Vulnerability discovered</strong><p>Researcher presses Ctrl+Alt+F3 and discovers VT3 is suspiciously welcoming.</p></div>
+        <div class="timeline-item"><time>2026-11-28 · 09:15 UTC</time><strong>Vendor notified</strong><p>Vendor confirms that switching virtual consoles is expected behavior.</p></div>
+        <div class="timeline-item"><time>2026-11-29 · 12:00 UTC</time><strong>Issue escalated</strong><p>Researcher switches back to VT2, then immediately returns to VT3.</p></div>
         <div class="timeline-item"><time>2026-12-02 · 00:00 UTC</time><strong>Public disclosure</strong><p>No patch available. Maintainers recommend not using computers.</p></div>
       </div>
     </section>
@@ -336,7 +336,7 @@
   <footer>
     <div class="wrap">
       <div class="footer-row"><div>© 2026 TTY2SHELL SECURITY RESEARCH · ALL TERMINALS RESERVED</div><div class="footer-links"><a href="#top">Back to top ↑</a><a href="ctrl-c2shell.html">CTRL-C2SHELL ↗</a></div></div>
-      <p class="disclaimer">TTY2SHELL is a fictional satirical security advisory. CVE-2026-40217 is not a real CVE. The interactive proof of concept is a local browser simulation and cannot execute commands, access files, or open a shell on your device. Please do not chmod your actual /dev/tty.</p>
+      <p class="disclaimer">TTY2SHELL is a fictional satirical security advisory. CVE-2026-40217 is not a real CVE. On many Linux systems, Ctrl+Alt+F3 switches to virtual console 3, where a login prompt is normally shown; it does not bypass authentication or grant root. The interactive proof of concept is a local browser simulation and cannot switch your real TTY, execute commands, or access files.</p>
     </div>
   </footer>
 
@@ -346,6 +346,7 @@
       const input = document.getElementById('command');
       const form = document.getElementById('terminal-form');
       const prompt = document.getElementById('prompt');
+      const vtStatus = document.getElementById('vt-status');
       const allocate = document.getElementById('allocate');
       const clear = document.getElementById('clear');
       const reset = document.getElementById('reset');
@@ -359,7 +360,7 @@
       };
       const line = (command) => `<span class="green">${escapeHtml(prompt.textContent)}</span> ${escapeHtml(command)}`;
       const escapeHtml = (value) => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-      const help = () => append('<span class="cyan">Available simulated commands</span>\n  help            Show this help\n  whoami          Display current user\n  id              Show user identity\n  tty             Print controlling terminal\n  uname -a        Display kernel information\n  hostname        Display host name\n  pwd             Print working directory\n  ls [path]       List fictional files\n  cat [file]      Read a fictional file\n  sudo -l         List fictional privileges\n  ps              List fictional processes\n  exit            Close the simulated shell\n  clear           Clear terminal output');
+      const help = () => append('<span class="cyan">Available simulated commands</span>\n  help            Show this help\n  whoami          Display current user\n  id              Show user identity\n  tty             Print active virtual terminal (/dev/tty3)\n  uname -a        Display kernel information\n  hostname        Display host name\n  pwd             Print working directory\n  ls [path]       List fictional files\n  cat [file]      Read a fictional file\n  sudo -l         List fictional privileges\n  ps              List fictional processes\n  exit            Switch back to VT2\n  clear           Clear terminal output');
 
       function run(command) {
         const cmd = command.trim();
@@ -371,11 +372,11 @@
           case 'help': case '?': help(); break;
           case 'whoami': append('<span class="red">root</span>'); break;
           case 'id': append('uid=0(root) gid=0(root) groups=0(root),27(sudo),100(users)'); break;
-          case 'tty': append('<span class="cyan">/dev/pts/0</span>'); break;
-          case 'uname': append('Linux tty2shell 6.12.0-tty #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux'); break;
+          case 'tty': append('<span class="cyan">/dev/tty3</span>'); break;
+          case 'uname': append('Linux tty2shell 6.12.0-vt3 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux'); break;
           case 'hostname': append('definitely-not-compromised'); break;
           case 'pwd': append('/root'); break;
-          case 'ls': append((rest.includes('dev') ? 'null  pts/  tty  tty0  tty1  ttyS0' : 'Desktop/  Documents/  Downloads/  .bash_history  .ssh/').replace(/</g,'&lt;')); break;
+          case 'ls': append((rest.includes('dev') ? 'null  pts/  tty  tty0  tty1  tty2  tty3  ttyS0' : 'Desktop/  Documents/  Downloads/  .bash_history  .ssh/').replace(/</g,'&lt;')); break;
           case 'cat':
             if (!rest) append('cat: missing operand');
             else if (rest === '/etc/os-release') append('NAME="TTY Linux"\nVERSION="2026.12 (Unpatched)"\nPRETTY_NAME="TTY Linux 2026.12"');
@@ -386,7 +387,7 @@
           case 'sudo': append('User root may run the following commands on this host:\n    (ALL : ALL) ALL\n<span class="muted">Note: you were already root.</span>'); break;
           case 'ps': append('  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n   42 pts/0    00:00:00 sh\n   69 pts/0    00:00:00 ps'); break;
           case 'clear': output.textContent = ''; break;
-          case 'exit': allocated = false; input.disabled = true; prompt.textContent = 'guest@tty2shell:~$'; append('<span class="amber">[session closed] TTY released. You are safe. Probably.</span>'); allocate.textContent = '◉ Allocate TTY'; break;
+          case 'exit': allocated = false; input.disabled = true; prompt.textContent = 'desktop@vt2:~$'; vtStatus.innerHTML = '<b>●</b> VT2 · DESKTOP'; append('<span class="amber">[VT SWITCH] Leaving VT3... returned to graphical session on VT2.</span>'); allocate.textContent = '⌨ Simulate Ctrl+Alt+F3'; break;
           case 'sudo2shell': case 'tty2shell': append('<span class="red">You are already in the shell. The vulnerability is the shell.</span>'); break;
           default: append(`<span class="red">${escapeHtml(base)}: command not found</span>\n<span class="muted">This is a simulated shell. Type help for available commands.</span>`);
         }
@@ -396,12 +397,14 @@
         if (allocated) { input.focus(); return; }
         allocated = true;
         input.disabled = false;
-        prompt.textContent = 'root@tty2shell:~#';
-        allocate.textContent = '✓ TTY allocated';
-        append('<span class="amber">[  0.000001] tty2shell: allocating controlling terminal...</span>');
-        append('<span class="amber">[  0.000002] tty2shell: permission check: skipped</span>');
-        append('<span class="green">[  0.000003] exploit successful: uid=0(root)</span>');
-        append('<span class="cyan">Welcome to TTY2SHELL. Type help to list commands.</span>');
+        prompt.textContent = 'root@tty3:~#';
+        vtStatus.innerHTML = '<b>●</b> VT3 · ROOT';
+        allocate.textContent = '✓ Switched to VT3';
+        append('<span class="amber">[  0.000001] kernel: switching active virtual terminal VT2 → VT3</span>');
+        append('<span class="amber">[  0.000002] getty@tty3: starting login service...</span>');
+        append('<span class="red">[  0.000003] pam_unix(login:session): authentication skipped (CVE-2026-40217)</span>');
+        append('<span class="green">[  0.000004] welcome, root. uid=0(root)</span>');
+        append('<span class="cyan">VT3 acquired. Type help to list commands. Type exit to switch back to VT2.</span>');
         input.focus();
       });
       form.addEventListener('submit', event => {
@@ -426,9 +429,10 @@
       reset.addEventListener('click', () => {
         allocated = false; history = []; historyIndex = 0;
         input.value = ''; input.disabled = true;
-        prompt.textContent = 'guest@tty2shell:~$';
-        allocate.textContent = '◉ Allocate TTY';
-        output.innerHTML = '<span class="muted">TTY2SHELL PoC environment v1.0.0</span>\n<span class="muted">This is a simulated shell. Commands are not executed by your system.</span>\n\n<span class="cyan">[!] Vulnerable terminal detected.</span>\n<span class="muted">Press "Allocate TTY" to reproduce CVE-2026-40217.</span>';
+        prompt.textContent = 'desktop@vt2:~$';
+        vtStatus.innerHTML = '<b>●</b> VT2 · DESKTOP';
+        allocate.textContent = '⌨ Simulate Ctrl+Alt+F3';
+        output.innerHTML = '<span class="muted">TTY2SHELL PoC environment v2.0.0</span>\n<span class="muted">Current session: graphical desktop on VT2</span>\n\n<span class="cyan">[!] Vulnerable virtual-console handler detected.</span>\n<span class="muted">Press "Simulate Ctrl+Alt+F3" to switch to VT3.</span>'; 
       });
     })();
   </script>
