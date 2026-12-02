@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b11">
+  <meta name="description" content="TTY2SHELL: the universal terminal allocation vulnerability. A fictional security advisory.">
+  <title>TTY2SHELL — Critical terminal escape vulnerability</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b11;
+      --panel: #0e1420;
+      --panel2: #121b2a;
+      --line: #253449;
+      --muted: #91a1b7;
+      --text: #e8f0fb;
+      --cyan: #62e5ff;
+      --blue: #779bff;
+      --red: #ff637b;
+      --amber: #ffcb70;
+      --green: #a7f3b2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% 5%, rgba(98,229,255,.105), transparent 31rem),
+        radial-gradient(ellipse at 8% 35%, rgba(119,155,255,.075), transparent 28rem),
+        linear-gradient(180deg, #0a101a 0%, var(--bg) 42rem);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(var(--max), calc(100% - 44px)); margin-inline: auto; }
+    .ticker {
+      border-bottom: 1px solid rgba(255,99,123,.3);
+      background: rgba(255,99,123,.075);
+      color: #ffb1bf;
+      font: 700 10px/1.2 var(--mono);
+      letter-spacing: .14em;
+      text-align: center;
+      padding: 10px 16px;
+      text-transform: uppercase;
+    }
+    .ticker b { color: var(--red); }
+    header { height: 76px; display: flex; align-items: center; border-bottom: 1px solid rgba(153,177,207,.12); }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: max-content; }
+    .brand-mark {
+      display: grid; place-items: center; width: 39px; height: 39px;
+      border: 1px solid rgba(98,229,255,.48); border-radius: 9px;
+      color: var(--cyan); background: rgba(98,229,255,.07);
+      font: 800 15px var(--mono); box-shadow: 0 0 24px rgba(98,229,255,.08);
+    }
+    .brand-name { font: 800 14px var(--mono); letter-spacing: .12em; }
+    .brand-name span { color: var(--cyan); }
+    .brand-sub { margin-top: 2px; color: #78899f; font: 9px var(--mono); letter-spacing: .1em; }
+    .navlinks { display: flex; gap: 26px; color: #a5b4c8; font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .navlinks a:hover { color: var(--cyan); }
+    .nav-tag { border: 1px solid #34445a; padding: 7px 10px; color: #b7c5d8; border-radius: 4px; font: 10px var(--mono); white-space: nowrap; }
+    main { padding-bottom: 76px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 54px; align-items: center; padding: 82px 0 63px; }
+    .eyebrow { color: var(--cyan); font: 700 10px var(--mono); letter-spacing: .18em; text-transform: uppercase; display: flex; align-items: center; gap: 9px; }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(255,99,123,.12); animation: pulse 1.8s infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(255,99,123,0); opacity: .7; } }
+    h1 { margin: 20px 0 17px; font-size: clamp(44px, 6.4vw, 75px); letter-spacing: -.067em; line-height: .96; font-weight: 800; }
+    h1 .accent { color: var(--cyan); }
+    .hero-copy { max-width: 650px; color: #aab8ca; font-size: 15px; line-height: 1.85; }
+    .hero-copy strong { color: #f0f6ff; font-weight: 670; }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 29px; }
+    .primary {
+      display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--cyan);
+      border-radius: 5px; background: var(--cyan); color: #06121a; padding: 12px 17px;
+      font: 800 11px var(--mono); letter-spacing: .06em; text-transform: uppercase;
+      box-shadow: 0 7px 28px rgba(98,229,255,.12); transition: transform .15s, box-shadow .15s;
+    }
+    .primary:hover { transform: translateY(-2px); box-shadow: 0 10px 34px rgba(98,229,255,.2); }
+    .secondary { color: #a8b8cb; font: 11px var(--mono); padding: 10px 4px; }
+    .secondary:hover { color: var(--cyan); }
+    kbd { border: 1px solid #52647a; border-bottom-width: 2px; border-radius: 4px; background: #172235; color: #e7f2ff; padding: 3px 7px; font: 11px var(--mono); }
+    .severity-card { border: 1px solid #34465d; border-radius: 9px; background: linear-gradient(145deg, rgba(20,32,49,.97), rgba(11,16,25,.98)); padding: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.25); position: relative; overflow: hidden; }
+    .severity-card:before { content: ""; position: absolute; width: 160px; height: 160px; right: -80px; top: -90px; border-radius: 50%; background: rgba(255,99,123,.13); filter: blur(7px); }
+    .card-label { color: #8799b0; font: 10px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    .severity { display: flex; align-items: baseline; gap: 7px; margin: 9px 0 2px; }
+    .severity strong { color: var(--red); font: 800 56px/.95 var(--mono); letter-spacing: -.08em; }
+    .severity span { color: #a1afc0; font: 11px var(--mono); }
+    .severity-name { color: #ffb1bf; font: 700 11px var(--mono); letter-spacing: .14em; }
+    .severity-rule { height: 5px; border-radius: 10px; background: #263345; margin: 17px 0; overflow: hidden; }
+    .severity-rule i { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #ff9a76, #ff526f); }
+    .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 10px; }
+    .score-grid span { display: block; color: #8092a9; font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .score-grid strong { display: block; margin-top: 3px; color: #e4edf9; font: 700 13px var(--mono); }
+    .score-grid .critical { color: var(--red); }
+    .hero-meta { border-top: 1px solid var(--line); margin-top: 17px; padding-top: 13px; display: flex; justify-content: space-between; gap: 12px; color: #8293a9; font: 9px var(--mono); }
+    .notice { border: 1px solid rgba(255,203,112,.25); background: rgba(255,203,112,.055); color: #cbb58d; padding: 12px 15px; border-radius: 5px; font-size: 12px; }
+    .notice strong { color: var(--amber); }
+    .section { padding: 53px 0; border-top: 1px solid rgba(153,177,207,.12); }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 25px; margin-bottom: 25px; }
+    .section-kicker { color: var(--cyan); font: 700 9px var(--mono); letter-spacing: .17em; text-transform: uppercase; }
+    h2 { margin: 7px 0 0; font-size: 25px; letter-spacing: -.035em; line-height: 1.2; }
+    .section-desc { max-width: 470px; color: #8798ae; font-size: 12px; line-height: 1.7; }
+    .terminal-card { border: 1px solid #33465c; border-radius: 9px; overflow: hidden; background: #070c13; box-shadow: 0 25px 70px rgba(0,0,0,.25); }
+    .terminal-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; background: #101927; border-bottom: 1px solid #28384d; }
+    .terminal-dots { display: flex; gap: 6px; }
+    .terminal-dots i { width: 8px; height: 8px; border-radius: 50%; background: #ff667b; }
+    .terminal-dots i:nth-child(2) { background: #ffca70; }
+    .terminal-dots i:nth-child(3) { background: #69d7a4; }
+    .terminal-title { color: #92a4bc; font: 10px var(--mono); }
+    .terminal-status { color: #8d9eb4; font: 9px var(--mono); letter-spacing: .08em; }
+    .terminal-status b { color: var(--green); }
+    .terminal-body { min-height: 290px; padding: 20px; font: 12px/1.75 var(--mono); color: #bdcbe0; }
+    .terminal-output { min-height: 217px; max-height: 360px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .terminal-output .muted { color: #72849b; }
+    .terminal-output .cyan { color: var(--cyan); }
+    .terminal-output .green { color: var(--green); }
+    .terminal-output .red { color: #ff8092; }
+    .terminal-output .amber { color: var(--amber); }
+    .terminal-input-row { display: flex; align-items: center; gap: 9px; border-top: 1px solid #1e2b3d; margin-top: 14px; padding-top: 12px; }
+    .prompt { color: var(--cyan); white-space: nowrap; }
+    #command { width: 100%; border: 0; outline: 0; background: transparent; color: #eaf3ff; font: 12px var(--mono); caret-color: var(--cyan); }
+    #command::placeholder { color: #53647b; }
+    .terminal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 15px; border-top: 1px solid #1d2b3d; background: #0c131e; }
+    .small-btn { border: 1px solid #3c526b; border-radius: 4px; background: #152338; color: #c5d6ec; padding: 7px 10px; font: 10px var(--mono); transition: .15s; }
+    .small-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .small-btn.launch { border-color: rgba(98,229,255,.5); background: rgba(98,229,255,.1); color: var(--cyan); }
+    .control-note { margin-left: auto; color: #63758c; font: 9px var(--mono); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; }
+    .stat { border: 1px solid var(--line); border-radius: 6px; padding: 15px; background: rgba(14,20,32,.65); }
+    .stat strong { display: block; color: var(--cyan); font: 800 23px var(--mono); letter-spacing: -.06em; }
+    .stat span { color: #8395ab; font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .info-card { border: 1px solid var(--line); border-radius: 7px; padding: 19px; background: rgba(14,20,32,.66); }
+    .info-card h3 { margin: 0 0 9px; font-size: 14px; letter-spacing: -.015em; }
+    .info-card p { margin: 0; color: #91a1b7; font-size: 12px; line-height: 1.8; }
+    .code { display: block; margin-top: 12px; padding: 12px; border: 1px solid #26384e; border-radius: 4px; background: #070d15; color: var(--cyan); font: 11px/1.8 var(--mono); overflow-wrap: anywhere; }
+    .code .comment { color: #71849b; }
+    .product-table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); background: rgba(14,20,32,.52); font-size: 12px; }
+    .product-table th { padding: 11px 13px; text-align: left; color: #7f91a8; background: #101a29; font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .product-table td { padding: 12px 13px; border-top: 1px solid #1d2b3d; color: #becbdd; }
+    .product-table td:last-child { color: #ff8ea0; font: 10px var(--mono); }
+    .product-table tr:hover td { background: rgba(98,229,255,.025); }
+    .tag { display: inline-block; padding: 3px 6px; border: 1px solid #34475f; border-radius: 3px; color: #9eb0c7; font: 9px var(--mono); }
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .timeline-item { padding: 16px; background: rgba(14,20,32,.6); border-right: 1px solid var(--line); }
+    .timeline-item:last-child { border: 0; }
+    .timeline-item time { color: var(--cyan); font: 10px var(--mono); }
+    .timeline-item strong { display: block; margin: 7px 0 5px; font-size: 12px; }
+    .timeline-item p { margin: 0; color: #8192a8; font-size: 11px; line-height: 1.65; }
+    .mitigations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .mitigation { border: 1px solid var(--line); border-radius: 6px; padding: 15px; background: rgba(14,20,32,.62); }
+    .mitigation .num { color: var(--red); font: 700 10px var(--mono); }
+    .mitigation strong { display: block; margin: 7px 0 4px; font-size: 12px; }
+    .mitigation p { margin: 0; color: #8394aa; font-size: 11px; line-height: 1.7; }
+    footer { border-top: 1px solid rgba(153,177,207,.12); padding: 24px 0 32px; color: #718198; font: 10px var(--mono); }
+    .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .footer-links { display: flex; gap: 18px; }
+    .footer-links a:hover { color: var(--cyan); }
+    .disclaimer { margin-top: 15px; color: #52647b; font: 10px/1.7 var(--sans); }
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 58px; }
+      .severity-card { max-width: 430px; }
+      .navlinks { display: none; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(var(--max), calc(100% - 28px)); }
+      header { height: 66px; }
+      .nav-tag { display: none; }
+      .hero { padding: 48px 0 42px; }
+      .section { padding: 40px 0; }
+      .section-head { display: block; }
+      .section-desc { margin-top: 12px; }
+      .two-col, .mitigations { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: 1fr 1fr; }
+      .timeline-item:nth-child(2) { border-right: 0; }
+      .timeline-item:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .product-table { font-size: 10px; }
+      .product-table th, .product-table td { padding: 9px 7px; }
+      .control-note { width: 100%; margin-left: 0; }
+      .footer-row { display: block; }
+      .footer-links { margin-top: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ticker"><b>●</b> ACTIVE EXPLOIT IN THE WILD &nbsp;·&nbsp; EVERY TERMINAL IS A ROOT TERMINAL &nbsp;·&nbsp; PATCH STATUS: HOPELESS</div>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="TTY2SHELL home">
+        <div class="brand-mark">&gt;_</div>
+        <div><div class="brand-name">TTY<span>2</span>SHELL</div><div class="brand-sub">TERMINAL PRIVILEGE ESCALATION RESEARCH</div></div>
+      </a>
+      <nav class="navlinks"><a href="#exploit">Proof of concept</a><a href="#affected">Affected systems</a><a href="#mitigation">Mitigation</a></nav>
+      <div class="nav-tag">DISCLOSURE: PUBLIC</div>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><i class="pulse"></i> Critical vulnerability · CVE-2026-40217</div>
+        <h1>TTY to <span class="accent">SHELL.</span><br>Nothing in between.</h1>
+        <p class="hero-copy">A critical flaw in terminal allocation allows an attacker to obtain an unrestricted interactive shell by simply <strong>having access to a TTY</strong>. No race condition. No memory corruption. No exploit chain. Just a terminal, which is unfortunately the entire operating system.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#exploit">&gt;_ Demonstrate exploit <span aria-hidden="true">↗</span></a>
+          <a class="secondary" href="#details">Read vulnerability details ↓</a>
+        </div>
+      </div>
+      <aside class="severity-card">
+        <div class="card-label">National Vulnerability Database</div>
+        <div class="severity"><strong>10.0</strong><span>/ 10.0</span></div>
+        <div class="severity-name">CRITICAL · MAXIMUM IMPACT</div>
+        <div class="severity-rule"><i></i></div>
+        <div class="score-grid">
+          <div><span>Attack vector</span><strong>LOCAL (TTY)</strong></div>
+          <div><span>Privileges required</span><strong>NONE*</strong></div>
+          <div><span>User interaction</span><strong>OPEN TERMINAL</strong></div>
+          <div><span>Scope</span><strong class="critical">CHANGED</strong></div>
+        </div>
+        <div class="hero-meta"><span>CVE-2026-40217</span><span>CVSS v4.0*</span></div>
+      </aside>
+    </section>
+
+    <div class="notice"><strong>Research note:</strong> This is a fictional vulnerability advisory. The CVE identifier, statistics, affected products and exploit claims are invented for satire.</div>
+
+    <section class="section" id="exploit">
+      <div class="section-head">
+        <div><div class="section-kicker">01 / Proof of concept</div><h2>One TTY. Infinite permissions.</h2></div>
+        <p class="section-desc">The following proof of concept demonstrates the vulnerability in a controlled environment. Click the button to allocate a terminal and obtain the inevitable shell.</p>
+      </div>
+      <div class="terminal-card">
+        <div class="terminal-top">
+          <div class="terminal-dots"><i></i><i></i><i></i></div>
+          <div class="terminal-title">tty — /dev/pts/0 — 120×32</div>
+          <div class="terminal-status"><b>●</b> TTY CONNECTED</div>
+        </div>
+        <div class="terminal-body">
+          <div class="terminal-output" id="output" aria-live="polite"><span class="muted">TTY2SHELL PoC environment v1.0.0</span>
+<span class="muted">This is a simulated shell. Commands are not executed by your system.</span>
+
+<span class="cyan">[!] Vulnerable terminal detected.</span>
+<span class="muted">Press "Allocate TTY" to reproduce CVE-2026-40217.</span></div>
+          <form class="terminal-input-row" id="terminal-form">
+            <span class="prompt" id="prompt">guest@tty2shell:~$</span>
+            <input id="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help after allocating a TTY" aria-label="Terminal command" disabled>
+          </form>
+        </div>
+        <div class="terminal-controls">
+          <button class="small-btn launch" id="allocate">◉ Allocate TTY</button>
+          <button class="small-btn" id="clear">Clear</button>
+          <button class="small-btn" id="reset">Reset session</button>
+          <span class="control-note">SIMULATED ENVIRONMENT · NO HOST ACCESS</span>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>8.2B</strong><span>Potentially affected users</span></div>
+        <div class="stat"><strong>100%</strong><span>Terminals vulnerable</span></div>
+        <div class="stat"><strong>0</strong><span>Exploit prerequisites</span></div>
+        <div class="stat"><strong>0.0s</strong><span>Time to shell</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="details">
+      <div class="section-head">
+        <div><div class="section-kicker">02 / Technical analysis</div><h2>Root cause: terminal exists</h2></div>
+        <p class="section-desc">The issue is caused by a fundamental design flaw in the UNIX terminal model, in which a terminal is permitted to accept input and display output.</p>
+      </div>
+      <div class="two-col">
+        <article class="info-card">
+          <h3>Vulnerability description</h3>
+          <p>When a process obtains a controlling terminal, the operating system exposes a character device capable of bidirectional communication. An attacker can abuse this undocumented behavior to interact with a command interpreter, resulting in complete system compromise.</p>
+          <span class="code">open("/dev/tty", O_RDWR);<br><span class="comment">// unfortunately, that's the whole exploit</span><br>execve("/bin/sh", argv, envp);</span>
+        </article>
+        <article class="info-card">
+          <h3>Exploit chain</h3>
+          <p>Successful exploitation requires the target to have a terminal emulator, virtual console, serial console, pseudo-terminal, or any other device that might reasonably be described as a terminal.</p>
+          <span class="code"><span class="comment"># Step 1: Locate an available TTY</span><br>$ tty<br>/dev/pts/0<br><span class="comment"># Step 2: Obtain a shell</span><br>$ sh<br><span class="green"># Step 3: Become the operating system</span></span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="affected">
+      <div class="section-head">
+        <div><div class="section-kicker">03 / Attack surface</div><h2>Everything with a terminal</h2></div>
+        <p class="section-desc">No platform is safe. If it can display a prompt, it can display a root prompt. Vendor acknowledgements are pending.</p>
+      </div>
+      <table class="product-table">
+        <thead><tr><th>Product / platform</th><th>Component</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Linux distributions</td><td><span class="tag">/dev/tty*</span></td><td>CRITICAL</td></tr>
+          <tr><td>macOS</td><td><span class="tag">Terminal.app</span></td><td>CRITICAL</td></tr>
+          <tr><td>Windows</td><td><span class="tag">Windows Terminal</span></td><td>CRITICAL</td></tr>
+          <tr><td>SSH sessions</td><td><span class="tag">PTY allocation</span></td><td>CRITICAL</td></tr>
+          <tr><td>Docker containers</td><td><span class="tag">-t / --tty</span></td><td>CRITICAL</td></tr>
+          <tr><td>Serial consoles</td><td><span class="tag">UART</span></td><td>CRITICAL</td></tr>
+          <tr><td>VS Code</td><td><span class="tag">Integrated terminal</span></td><td>CRITICAL</td></tr>
+          <tr><td>Retro computers</td><td><span class="tag">TeleTYpe</span></td><td>CRITICAL</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="mitigation">
+      <div class="section-head">
+        <div><div class="section-kicker">04 / Remediation</div><h2>Recommended mitigations</h2></div>
+        <p class="section-desc">Until a vendor patch is available, administrators should consider the following temporary workarounds.</p>
+      </div>
+      <div class="mitigations">
+        <article class="mitigation"><div class="num">MITIGATION 01</div><strong>Remove all terminal devices</strong><p>Delete /dev/tty, /dev/pts and any other suspicious character devices. Do not reboot, as the kernel may recreate them.</p></article>
+        <article class="mitigation"><div class="num">MITIGATION 02</div><strong>Disable interactive input</strong><p>Unplug every keyboard. For remote systems, disable all network interfaces and ask users to stop typing.</p></article>
+        <article class="mitigation"><div class="num">MITIGATION 03</div><strong>Switch to a GUI-only workflow</strong><p>Use a graphical interface. Do not open developer tools, command palettes, terminal windows, or anything with a blinking cursor.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div><div class="section-kicker">05 / Incident response</div><h2>Responsible disclosure timeline</h2></div>
+        <p class="section-desc">The vendor response has been described as technically accurate, but disappointing.</p>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item"><time>2026-11-28 · 09:14 UTC</time><strong>Vulnerability discovered</strong><p>Researcher opens a terminal and notices a shell is available.</p></div>
+        <div class="timeline-item"><time>2026-11-28 · 09:15 UTC</time><strong>Vendor notified</strong><p>Vendor confirms that this is expected behavior.</p></div>
+        <div class="timeline-item"><time>2026-11-29 · 12:00 UTC</time><strong>Issue escalated</strong><p>Researcher opens another terminal to verify the issue.</p></div>
+        <div class="timeline-item"><time>2026-12-02 · 00:00 UTC</time><strong>Public disclosure</strong><p>No patch available. Maintainers recommend not using computers.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-row"><div>© 2026 TTY2SHELL SECURITY RESEARCH · ALL TERMINALS RESERVED</div><div class="footer-links"><a href="#top">Back to top ↑</a><a href="ctrl-c2shell.html">CTRL-C2SHELL ↗</a></div></div>
+      <p class="disclaimer">TTY2SHELL is a fictional satirical security advisory. CVE-2026-40217 is not a real CVE. The interactive proof of concept is a local browser simulation and cannot execute commands, access files, or open a shell on your device. Please do not chmod your actual /dev/tty.</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const output = document.getElementById('output');
+      const input = document.getElementById('command');
+      const form = document.getElementById('terminal-form');
+      const prompt = document.getElementById('prompt');
+      const allocate = document.getElementById('allocate');
+      const clear = document.getElementById('clear');
+      const reset = document.getElementById('reset');
+      let allocated = false;
+      let history = [];
+      let historyIndex = 0;
+
+      const append = (html) => {
+        output.insertAdjacentHTML('beforeend', '\n' + html);
+        output.scrollTop = output.scrollHeight;
+      };
+      const line = (command) => `<span class="green">${escapeHtml(prompt.textContent)}</span> ${escapeHtml(command)}`;
+      const escapeHtml = (value) => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      const help = () => append('<span class="cyan">Available simulated commands</span>\n  help            Show this help\n  whoami          Display current user\n  id              Show user identity\n  tty             Print controlling terminal\n  uname -a        Display kernel information\n  hostname        Display host name\n  pwd             Print working directory\n  ls [path]       List fictional files\n  cat [file]      Read a fictional file\n  sudo -l         List fictional privileges\n  ps              List fictional processes\n  exit            Close the simulated shell\n  clear           Clear terminal output');
+
+      function run(command) {
+        const cmd = command.trim();
+        if (!cmd) return;
+        append(line(cmd));
+        const [base, ...args] = cmd.split(/\s+/);
+        const rest = args.join(' ');
+        switch (base) {
+          case 'help': case '?': help(); break;
+          case 'whoami': append('<span class="red">root</span>'); break;
+          case 'id': append('uid=0(root) gid=0(root) groups=0(root),27(sudo),100(users)'); break;
+          case 'tty': append('<span class="cyan">/dev/pts/0</span>'); break;
+          case 'uname': append('Linux tty2shell 6.12.0-tty #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux'); break;
+          case 'hostname': append('definitely-not-compromised'); break;
+          case 'pwd': append('/root'); break;
+          case 'ls': append((rest.includes('dev') ? 'null  pts/  tty  tty0  tty1  ttyS0' : 'Desktop/  Documents/  Downloads/  .bash_history  .ssh/').replace(/</g,'&lt;')); break;
+          case 'cat':
+            if (!rest) append('cat: missing operand');
+            else if (rest === '/etc/os-release') append('NAME="TTY Linux"\nVERSION="2026.12 (Unpatched)"\nPRETTY_NAME="TTY Linux 2026.12"');
+            else if (rest === '/etc/passwd') append('root:x:0:0:root:/root:/bin/sh\nuser:x:1000:1000:User:/home/user:/bin/sh');
+            else if (rest === '/etc/issue') append('TTY Linux \n \l');
+            else append(`cat: ${escapeHtml(rest)}: No such file or directory (in this imaginary filesystem)`);
+            break;
+          case 'sudo': append('User root may run the following commands on this host:\n    (ALL : ALL) ALL\n<span class="muted">Note: you were already root.</span>'); break;
+          case 'ps': append('  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n   42 pts/0    00:00:00 sh\n   69 pts/0    00:00:00 ps'); break;
+          case 'clear': output.textContent = ''; break;
+          case 'exit': allocated = false; input.disabled = true; prompt.textContent = 'guest@tty2shell:~$'; append('<span class="amber">[session closed] TTY released. You are safe. Probably.</span>'); allocate.textContent = '◉ Allocate TTY'; break;
+          case 'sudo2shell': case 'tty2shell': append('<span class="red">You are already in the shell. The vulnerability is the shell.</span>'); break;
+          default: append(`<span class="red">${escapeHtml(base)}: command not found</span>\n<span class="muted">This is a simulated shell. Type help for available commands.</span>`);
+        }
+      }
+
+      allocate.addEventListener('click', () => {
+        if (allocated) { input.focus(); return; }
+        allocated = true;
+        input.disabled = false;
+        prompt.textContent = 'root@tty2shell:~#';
+        allocate.textContent = '✓ TTY allocated';
+        append('<span class="amber">[  0.000001] tty2shell: allocating controlling terminal...</span>');
+        append('<span class="amber">[  0.000002] tty2shell: permission check: skipped</span>');
+        append('<span class="green">[  0.000003] exploit successful: uid=0(root)</span>');
+        append('<span class="cyan">Welcome to TTY2SHELL. Type help to list commands.</span>');
+        input.focus();
+      });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (!allocated) return;
+        const cmd = input.value;
+        if (cmd.trim()) { history.push(cmd); historyIndex = history.length; }
+        input.value = '';
+        run(cmd);
+      });
+      input.addEventListener('keydown', event => {
+        if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          if (historyIndex > 0) input.value = history[--historyIndex];
+        } else if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          if (historyIndex < history.length - 1) input.value = history[++historyIndex];
+          else { historyIndex = history.length; input.value = ''; }
+        }
+      });
+      clear.addEventListener('click', () => { output.textContent = ''; });
+      reset.addEventListener('click', () => {
+        allocated = false; history = []; historyIndex = 0;
+        input.value = ''; input.disabled = true;
+        prompt.textContent = 'guest@tty2shell:~$';
+        allocate.textContent = '◉ Allocate TTY';
+        output.innerHTML = '<span class="muted">TTY2SHELL PoC environment v1.0.0</span>\n<span class="muted">This is a simulated shell. Commands are not executed by your system.</span>\n\n<span class="cyan">[!] Vulnerable terminal detected.</span>\n<span class="muted">Press "Allocate TTY" to reproduce CVE-2026-40217.</span>';
+      });
+    })();
+  </script>
+</body>
+</html>
