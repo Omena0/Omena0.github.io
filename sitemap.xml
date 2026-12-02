@@ -2,511 +2,529 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://omena0.dev/</loc>
-    <lastmod>2026-04-13</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://omena0.dev/PyJavaBridge/</loc>
-    <lastmod>2026-04-13</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/index.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/getting_started/index.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/ability.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/getting_started/decorators.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/actionbardisplay.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/getting_started/exceptions.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/advancement.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/getting_started/examples.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/attribute.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/core/server.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/bank.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/core/event.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/block.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/core/entity.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/blockdisplay.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/core/entitysubtypes.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/blocksnapshot.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/core/player.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/bookbuilder.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/world/world.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/bossbar.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/world/location.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/bossbardisplay.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/world/block.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/bridge.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/world/blocksnapshot.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/chat.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/world/chunk.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/chunk.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/world/vector.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/clientmod.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/items/item.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/combat.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/items/itembuilder.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/config.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/items/inventory.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/cooldown.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/items/recipe.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/customitem.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/effects/effect.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/debugging.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/effects/potion.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/decorators.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/effects/attribute.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/dialog.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/effects/advancement.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/dungeon.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/effects/firework.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/effect.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/effects/textcomponent.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/entity.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/effects/bookbuilder.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/entitysubtypes.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/ui/menu.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/enums.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/ui/menuitem.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/enumvalue.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/ui/sidebar.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/event.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/ui/actionbardisplay.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/events_internal.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/ui/bossbardisplay.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/examples.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/ui/bossbar.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/examples_command.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/ui/scoreboard.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/examples_dungeon.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/ui/objective.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/examples_spawn_protect.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/ui/team.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/examples_tempban.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/helpers/config.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/exceptions.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/helpers/state.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/execution.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/helpers/cooldown.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/firework.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/helpers/paginator.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/guild.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/helpers/enums.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/hologram.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/helpers/enumvalue.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/imagedisplay.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/display/hologram.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/inventory.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/display/blockdisplay.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/item.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/display/itemdisplay.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/itembuilder.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/imagedisplay.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/itemdisplay.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/meshdisplay.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/leaderboard.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/npc.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/levels.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/quest.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/lifecycle.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/dialog.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/location.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/bank.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/loottable.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/shop.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/mana.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/trade.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/menu.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/ability.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/menuitem.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/mana.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/meshdisplay.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/combat.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/npc.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/levels.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/objective.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/region.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/paginator.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/party.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/party.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/guild.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/placeholder.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/customitem.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/player.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/leaderboard.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/playerdatastore.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/visualeffect.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/potion.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/playerdatastore.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/quest.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/dungeon.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/raycast.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/tablist.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/recipe.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/statemachine.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/reflect.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/scheduler.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/region.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/placeholder.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/scheduler.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/extensions/loottable.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/scoreboard.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/client_mod/index.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/serialization.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/client_mod/scripting.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/server.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/client_mod/capabilities.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/shop.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/client_mod/ui.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/sidebar.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/client_mod/events.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/state.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/client_mod/audio.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/statemachine.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/client_mod/python_api.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/tablist.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/client_mod/protocol.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/team.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/utilities/raycast.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/textcomponent.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/utilities/chat.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/trade.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/utilities/reflect.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/vector.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/internals/bridge.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/visualeffect.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/internals/events_internal.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://omena0.dev/PyJavaBridge/world.html</loc>
-    <lastmod>2026-04-13</lastmod>
+    <loc>https://omena0.dev/PyJavaBridge/internals/execution.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://omena0.dev/PyJavaBridge/internals/serialization.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://omena0.dev/PyJavaBridge/internals/lifecycle.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://omena0.dev/PyJavaBridge/internals/debugging.html</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -536,12 +554,6 @@
   </url>
   <url>
     <loc>https://omena0.dev/fr-docs/index.html</loc>
-    <lastmod>2026-09-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://omena0.dev/fr-docs/installation.html</loc>
     <lastmod>2026-09-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
