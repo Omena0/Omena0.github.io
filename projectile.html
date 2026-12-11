@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Projectile Lab — 2D Dynamics</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090c12;
+  --panel: #111722;
+  --panel-2: #151d2a;
+  --panel-3: #0d131d;
+  --line: #263345;
+  --line-soft: #1c2837;
+  --text: #e8eef8;
+  --muted: #8c9bb0;
+  --dim: #637287;
+  --accent: #70d6c3;
+  --accent-2: #7aa7ff;
+  --orange: #ffb36b;
+  --red: #ff7785;
+  --green: #84d9a8;
+  --radius: 16px;
+  --shadow: 0 22px 65px #0007;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 75% -15%, #19304466 0, transparent 38rem),
+    radial-gradient(ellipse at 5% 25%, #14223855 0, transparent 34rem),
+    var(--bg);
+  min-height: 100vh;
+}
+button, input, select { font: inherit; }
+button { color: inherit; }
+.app { max-width: 1660px; margin: 0 auto; padding: 28px clamp(14px, 2.5vw, 38px) 48px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:28px; }
+.brand { display:flex; align-items:center; gap:12px; min-width:0; }
+.brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; color:#071714; background:linear-gradient(145deg,#8de6d2,#4db9ad); box-shadow:0 6px 24px #4cc7b422; }
+.brand-mark svg { width:21px; height:21px; }
+.brand-copy { display:grid; gap:2px; }
+.eyebrow { color:var(--accent); letter-spacing:.16em; font-size:10px; font-weight:800; text-transform:uppercase; }
+.brand-name { font-size:13px; font-weight:750; letter-spacing:.02em; }
+.top-actions { display:flex; align-items:center; gap:9px; }
+.pill { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid var(--line); border-radius:99px; color:var(--muted); font-size:11px; white-space:nowrap; background:#0e151fbb; }
+.pill .dot { width:6px; height:6px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px #70d6c399; }
+.header-copy { display:flex; align-items:flex-end; justify-content:space-between; gap:30px; margin-bottom:22px; }
+h1 { margin:0; font-size:clamp(28px,4vw,42px); letter-spacing:-.045em; line-height:1.04; font-weight:760; }
+.subtitle { max-width:650px; margin:10px 0 0; color:var(--muted); font-size:13px; line-height:1.6; }
+.header-note { max-width:310px; padding-left:16px; border-left:1px solid var(--line); color:var(--dim); font-size:11px; line-height:1.55; }
+.layout { display:grid; grid-template-columns:minmax(320px,390px) minmax(0,1fr); gap:18px; align-items:start; }
+.panel { border:1px solid var(--line); border-radius:var(--radius); background:linear-gradient(180deg,#131b27f2,#0e151ff2); box-shadow:var(--shadow); overflow:hidden; }
+.controls { padding:18px; }
+.panel-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+.panel-heading h2 { margin:0; font-size:13px; letter-spacing:.01em; }
+.panel-heading .small { color:var(--dim); font-size:10px; }
+.section-label { display:flex; align-items:center; gap:8px; color:#c8d5e6; font-size:11px; font-weight:750; letter-spacing:.1em; text-transform:uppercase; margin:19px 0 13px; }
+.section-label::after { content:""; flex:1; height:1px; background:var(--line-soft); }
+.control { margin:0 0 14px; }
+.control-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:7px; }
+.control label, .field label { color:#b9c6d8; font-size:11px; }
+.hint { color:var(--dim); font-size:10px; line-height:1.45; margin-top:5px; }
+.control-pair { display:grid; grid-template-columns:minmax(0,1fr) 92px; gap:10px; align-items:center; }
+input[type="range"] { width:100%; accent-color:var(--accent); cursor:pointer; }
+input[type="number"], input[type="text"], select {
+  width:100%; min-width:0; height:34px; padding:0 9px; color:var(--text); background:#0a111a; border:1px solid #2a394d; border-radius:8px; outline:none; font-size:11px; font-variant-numeric:tabular-nums;
+}
+input[type="number"]:focus, input[type="text"]:focus, select:focus { border-color:#70d6c3aa; box-shadow:0 0 0 3px #70d6c315; }
+input[type="range"] { height:18px; margin:0; }
+.field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.field { min-width:0; display:grid; gap:6px; }
+.field small { color:var(--dim); font-size:9px; }
+.velocity-readout { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.velocity-chip { background:#0b141c; border:1px solid var(--line-soft); border-radius:10px; padding:9px 10px; }
+.velocity-chip span { display:block; font-size:9px; color:var(--dim); text-transform:uppercase; letter-spacing:.1em; margin-bottom:4px; }
+.velocity-chip strong { color:var(--accent); font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.details { border-top:1px solid var(--line-soft); margin-top:15px; }
+.details summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; color:#d5e0ed; font-size:12px; font-weight:680; user-select:none; }
+.details summary::-webkit-details-marker { display:none; }
+.details summary::after { content:"＋"; color:var(--muted); font-size:15px; font-weight:400; }
+.details[open] summary::after { content:"−"; }
+.summary-sub { display:block; color:var(--dim); font-size:10px; font-weight:450; margin-top:3px; }
+.details-content { padding:0 0 14px; }
+.subheading { color:#91a5bd; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; margin:13px 0 10px; }
+.note { border:1px solid #2a3d4c; border-left:2px solid var(--accent-2); background:#111d2a; color:#9fb0c4; padding:9px 10px; border-radius:8px; font-size:10px; line-height:1.5; margin:9px 0 13px; }
+.note.warn { border-left-color:var(--orange); }
+.note.danger { border-left-color:var(--red); }
+.wind-head, .source-head { display:grid; gap:8px; color:var(--dim); font-size:9px; text-transform:uppercase; letter-spacing:.08em; margin:10px 0 6px; }
+.wind-head { grid-template-columns:1fr 1fr 1fr 26px; }
+.wind-row { display:grid; grid-template-columns:1fr 1fr 1fr 26px; gap:8px; margin-bottom:7px; }
+.wind-row input, .source-card input { height:31px; font-size:10px; padding:0 7px; }
+.icon-button { border:1px solid var(--line); border-radius:7px; background:#141e2b; color:#aab8ca; width:27px; height:29px; cursor:pointer; }
+.icon-button:hover { border-color:#52657e; color:white; }
+.action-row { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--line); border-radius:9px; padding:8px 11px; background:#172130; color:#c8d5e5; cursor:pointer; font-size:10px; font-weight:680; transition:background .15s,border-color .15s,transform .15s; }
+.btn:hover { background:#202d3f; border-color:#40536a; }
+.btn:active { transform:translateY(1px); }
+.btn.primary { background:#1b544d; border-color:#28766b; color:#d8fff6; }
+.btn.primary:hover { background:#24695f; }
+.btn.ghost { background:transparent; }
+.btn.danger { color:#ff9aa4; }
+.btn svg { width:13px; height:13px; }
+.source-list { display:grid; gap:9px; }
+.source-card { border:1px solid var(--line-soft); background:#0c141e; border-radius:10px; padding:10px; }
+.source-card-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; color:#d0dceb; font-size:10px; font-weight:700; }
+.source-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.source-grid label { display:grid; gap:5px; color:var(--muted); font-size:9px; }
+.advanced-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.output { min-width:0; display:grid; gap:14px; }
+.metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.metric { min-width:0; border:1px solid var(--line); border-radius:13px; padding:13px 14px; background:linear-gradient(145deg,#141e2b,#0e151f); }
+.metric-label { color:var(--muted); font-size:9px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px; }
+.metric-value { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:clamp(16px,2vw,22px); font-weight:760; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.metric-unit { color:var(--dim); font-size:10px; margin-left:4px; font-weight:500; letter-spacing:0; }
+.plot-panel { padding:14px; }
+.plot-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:2px 2px 13px; }
+.plot-title { display:flex; align-items:center; gap:9px; }
+.plot-title h2 { font-size:12px; margin:0; }
+.solver-badge { border:1px solid #2b665f; border-radius:99px; background:#102a29; color:#8fe5d4; padding:4px 7px; font-size:9px; font-weight:800; letter-spacing:.08em; }
+.solver-badge.numeric { border-color:#3a527b; background:#142138; color:#9abaff; }
+.plot-actions { display:flex; gap:6px; }
+.plot-actions .btn { padding:6px 9px; font-size:9px; }
+.canvas-wrap { position:relative; min-height:300px; height:min(58vh,560px); overflow:hidden; border:1px solid #253448; border-radius:11px; background:#09111a; }
+canvas { display:block; width:100%; height:100%; cursor:grab; touch-action:none; }
+canvas.dragging { cursor:grabbing; }
+.canvas-hint { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:10px 2px 0; color:var(--dim); font-size:9px; }
+.legend { display:flex; flex-wrap:wrap; gap:13px; }
+.legend span { display:inline-flex; align-items:center; gap:6px; }
+.legend i { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--accent); }
+.legend .wind-dot { background:var(--accent-2); }
+.legend .source-dot { background:var(--orange); }
+.results-bottom { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.info-card { border:1px solid var(--line); border-radius:13px; background:#101722; padding:14px; min-width:0; }
+.info-card h3 { margin:0 0 11px; font-size:11px; }
+.info-line { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:7px 0; border-top:1px solid #1e2a39; color:var(--muted); font-size:10px; }
+.info-line strong { color:#d9e4f2; font-weight:650; text-align:right; font-variant-numeric:tabular-nums; }
+.equation { padding:10px; border-radius:8px; background:#0a111a; color:#b6c8dc; font:11px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; white-space:pre-line; }
+.equation + .equation { margin-top:7px; }
+.status { display:flex; gap:9px; align-items:flex-start; border:1px solid var(--line); border-radius:11px; background:#111a26; padding:11px 12px; color:var(--muted); font-size:10px; line-height:1.5; }
+.status-indicator { flex:none; width:7px; height:7px; border-radius:50%; background:var(--green); margin-top:4px; }
+.status.error .status-indicator { background:var(--red); }
+.status.warn .status-indicator { background:var(--orange); }
+.footer { color:#56667c; font-size:9px; text-align:center; line-height:1.6; padding:18px 0 0; }
+.hidden { display:none !important; }
+@media (max-width:1100px) { .layout { grid-template-columns:340px minmax(0,1fr); } .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:840px) { .header-copy { align-items:flex-start; flex-direction:column; gap:15px; } .header-note { max-width:none; } .layout { grid-template-columns:1fr; } .controls { order:2; } .output { order:1; } .canvas-wrap { height: min(60vh,480px); } }
+@media (max-width:520px) { .app { padding:17px 11px 30px; } .topbar { margin-bottom:23px; } .top-actions .pill:first-child { display:none; } .controls { padding:14px; } .plot-panel { padding:9px; } .metrics { gap:7px; } .metric { padding:10px; } .results-bottom { grid-template-columns:1fr; } .wind-row { gap:5px; } .wind-head { gap:5px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18.5c4.2-8.8 7.5-12 11.6-12 1.7 0 3.2.7 4.4 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5" cy="18.5" r="2" fill="currentColor"/><circle cx="19.5" cy="8.5" r="2" fill="currentColor"/><path d="M8 19h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></svg></div>
+      <div class="brand-copy"><div class="eyebrow">Field Lab / 02</div><div class="brand-name">DYNAMICS WORKBENCH</div></div>
+    </div>
+    <div class="top-actions"><span class="pill"><span class="dot"></span> LOCAL SIMULATION</span><span class="pill">SI UNITS · 2D</span></div>
+  </div>
+
+  <div class="header-copy">
+    <div><h1>Projectile motion<span style="color:var(--accent)">.</span></h1><p class="subtitle">A configurable 2D motion model. Start with the launch conditions, then add atmosphere, altitude-dependent wind, non-uniform gravity, and custom gravitational sources.</p></div>
+    <div class="header-note">The ideal case is evaluated from its closed-form equations. More complex force fields are integrated with an adaptive Dormand–Prince solver rather than fixed time ticks.</div>
+  </div>
+
+  <div class="layout">
+    <aside class="panel controls">
+      <div class="panel-heading"><h2>Simulation parameters</h2><span class="small">AUTO-UPDATE</span></div>
+
+      <div class="section-label">01 / Launch</div>
+      <div class="control">
+        <div class="control-head"><label for="speed">Initial speed</label><span class="hint" style="margin:0">m·s⁻¹</span></div>
+        <div class="control-pair"><input id="speedRange" type="range" min="0" max="250" step="0.1" value="42"><input id="speed" type="number" min="0" max="100000" step="0.1" value="42"></div>
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="angle">Launch angle</label><span class="hint" style="margin:0">degrees</span></div>
+        <div class="control-pair"><input id="angleRange" type="range" min="-180" max="180" step="0.1" value="48"><input id="angle" type="number" min="-360" max="360" step="0.1" value="48"></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label for="launchX">Launch x · m</label><input id="launchX" type="number" step="any" value="0"></div>
+        <div class="field"><label for="launchY">Launch height · m</label><input id="launchY" type="number" min="0" step="any" value="1.8"></div>
+      </div>
+      <div class="velocity-readout">
+        <div class="velocity-chip"><span>Horizontal · vx</span><strong id="vxReadout">27.?? m/s</strong></div>
+        <div class="velocity-chip"><span>Vertical · vy</span><strong id="vyReadout">31.?? m/s</strong></div>
+      </div>
+
+      <details class="details" open>
+        <summary><span>Atmosphere &amp; drag<span class="summary-sub">Density model, projectile mass and aerodynamics</span></span></summary>
+        <div class="details-content">
+          <div class="subheading">Projectile properties</div>
+          <div class="control">
+            <div class="control-head"><label for="mass">Inertial mass</label><span class="hint" style="margin:0">kg</span></div>
+            <div class="control-pair"><input id="massRange" type="range" min="-50" max="50" step="0.1" value="1"><input id="mass" type="number" step="any" value="1"></div>
+            <div class="hint">Negative mass produces anti-damping under the conventional F = ma model. At exactly zero, aerodynamic acceleration is defined as zero (massless-tracer convention).</div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="cd">Drag coefficient · Cd</label><input id="cd" type="number" min="0" step="any" value="0.47"></div>
+            <div class="field"><label for="area">Frontal area · m²</label><input id="area" type="number" min="0" step="any" value="0.01"></div>
+          </div>
+          <div class="subheading">Atmosphere</div>
+          <div class="field-grid">
+            <div class="field"><label for="rho0">Reference density · kg/m³</label><input id="rho0" type="number" min="0" step="any" value="1.225"></div>
+            <div class="field"><label for="scaleHeight">Scale height · m</label><input id="scaleHeight" type="number" min="0.001" step="any" value="8500"></div>
+            <div class="field"><label for="airRef">Reference altitude · m</label><input id="airRef" type="number" step="any" value="0"></div>
+            <div class="field"><label for="airModel">Density profile</label><select id="airModel"><option value="exponential" selected>Exponential</option><option value="constant">Constant density</option></select></div>
+          </div>
+          <div class="note">Quadratic drag: <strong>Fᵈ = −½ ρ Cd A |v − w| (v − w)</strong>. The drag force is divided by projectile mass to obtain acceleration.</div>
+        </div>
+      </details>
+
+      <details class="details">
+        <summary><span>Wind field<span class="summary-sub">Piecewise-linear wind profile by altitude</span></span></summary>
+        <div class="details-content">
+          <div class="note">Wind velocity is interpolated linearly between altitude rows. Values outside the listed altitude range use the nearest endpoint. Positive x is right; positive y is upward.</div>
+          <div class="wind-head"><span>Altitude · m</span><span>Wind x · m/s</span><span>Wind y · m/s</span><span></span></div>
+          <div id="windRows"></div>
+          <div class="action-row"><button class="btn" id="addWind">＋ Add altitude</button><button class="btn ghost" id="resetWind">Reset profile</button></div>
+        </div>
+      </details>
+
+      <details class="details">
+        <summary><span>Background gravity<span class="summary-sub">Magnitude and altitude gradient</span></span></summary>
+        <div class="details-content">
+          <div class="field-grid">
+            <div class="field"><label for="gravityModel">Gravity model</label><select id="gravityModel"><option value="constant">Constant vertical field</option><option value="linear">Linear gradient</option><option value="inverse">Inverse-square vertical</option></select></div>
+            <div class="field"><label for="g0">Reference g · m/s²</label><input id="g0" type="number" min="0" step="any" value="9.80665"></div>
+            <div class="field"><label for="gRef">Reference altitude · m</label><input id="gRef" type="number" step="any" value="0"></div>
+            <div class="field" id="gradientField"><label for="gradient">Gradient · % per km</label><input id="gradient" type="number" step="any" value="-0.308"></div>
+            <div class="field hidden" id="planetRadiusField"><label for="planetRadius">Planet radius · m</label><input id="planetRadius" type="number" min="0.001" step="any" value="6371000"></div>
+          </div>
+          <div class="note" id="gravityNote">Constant gravity applies a uniform downward acceleration. The gravity source objects below add a separate 2D Newtonian field.</div>
+        </div>
+      </details>
+
+      <details class="details" id="gravitySources">
+        <summary><span>Gravity sources<span class="summary-sub">Spawn point masses that attract the projectile</span></span></summary>
+        <div class="details-content">
+          <div class="note warn">Each source contributes a softened Newtonian point-mass field. Softening prevents a mathematical singularity at its centre; it is not a black-hole event horizon.</div>
+          <div class="field" style="margin-bottom:10px"><label for="bigG">Gravitational constant · G (m³·kg⁻¹·s⁻²)</label><input id="bigG" type="number" min="0" step="any" value="6.67430e-11"></div>
+          <div id="sourceList" class="source-list"></div>
+          <div class="action-row"><button class="btn primary" id="spawnSource">＋ Spawn gravity source</button><button class="btn" id="addSource">＋ Custom source</button><button class="btn ghost danger" id="clearSources">Clear all</button></div>
+        </div>
+      </details>
+
+      <details class="details">
+        <summary><span>Numerical solver &amp; limits<span class="summary-sub">Adaptive integration precision and stop conditions</span></span></summary>
+        <div class="details-content">
+          <div class="field-grid">
+            <div class="field"><label for="maxTime">Maximum flight time · s</label><input id="maxTime" type="number" min="0.001" step="any" value="60"></div>
+            <div class="field"><label for="maxStep">Maximum step · s</label><input id="maxStep" type="number" min="1e-8" step="any" value="0.25"></div>
+            <div class="field"><label for="relTol">Relative tolerance</label><input id="relTol" type="number" min="1e-14" max="0.1" step="any" value="1e-6"></div>
+            <div class="field"><label for="absTol">Absolute tolerance</label><input id="absTol" type="number" min="1e-14" step="any" value="1e-8"></div>
+            <div class="field"><label for="maxSteps">Maximum accepted/rejected steps</label><input id="maxSteps" type="number" min="100" step="100" value="50000"></div>
+            <div class="field"><label for="initialStep">Initial step · s</label><input id="initialStep" type="number" min="1e-8" step="any" value="0.02"></div>
+          </div>
+          <div class="note">Dormand–Prince 5(4) changes its step size to meet the requested error tolerance. Tolerances are numerical targets, not a proof of exactness. Very stiff anti-drag setups can hit the step limit.</div>
+        </div>
+      </details>
+
+      <details class="details">
+        <summary><span>Display &amp; export<span class="summary-sub">Plot appearance and trajectory data</span></span></summary>
+        <div class="details-content">
+          <div class="field-grid">
+            <div class="field"><label for="plotSamples">Analytic plot samples</label><input id="plotSamples" type="number" min="20" max="3000" step="10" value="320"></div>
+            <div class="field"><label for="precision">Displayed decimals</label><select id="precision"><option value="2">2 decimals</option><option value="3" selected>3 decimals</option><option value="4">4 decimals</option><option value="6">6 decimals</option></select></div>
+          </div>
+          <div class="action-row"><button class="btn" id="resetAll">↺ Restore defaults</button><button class="btn" id="downloadCsv">↓ Export CSV</button></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="output">
+      <section class="metrics" aria-label="Simulation results">
+        <div class="metric"><div class="metric-label">Flight time</div><div class="metric-value" id="flightTime">—<span class="metric-unit">s</span></div></div>
+        <div class="metric"><div class="metric-label">Horizontal range</div><div class="metric-value" id="rangeValue">—<span class="metric-unit">m</span></div></div>
+        <div class="metric"><div class="metric-label">Peak above launch</div><div class="metric-value" id="peakValue">—<span class="metric-unit">m</span></div></div>
+        <div class="metric"><div class="metric-label">Impact speed</div><div class="metric-value" id="impactSpeed">—<span class="metric-unit">m/s</span></div></div>
+      </section>
+
+      <section class="panel plot-panel">
+        <div class="plot-toolbar">
+          <div class="plot-title"><h2>Trajectory view</h2><span class="solver-badge" id="solverBadge">ANALYTIC</span></div>
+          <div class="plot-actions"><button class="btn" id="fitView">Fit view</button><button class="btn" id="zoomOut">−</button><button class="btn" id="zoomIn">＋</button></div>
+        </div>
+        <div class="canvas-wrap"><canvas id="plot" aria-label="Projectile trajectory plot"></canvas></div>
+        <div class="canvas-hint"><div class="legend"><span><i></i> Trajectory</span><span><i class="wind-dot"></i> Launch / impact</span><span><i class="source-dot"></i> Gravity source</span></div><span>Adaptive display resolution · Drag to pan · Wheel to zoom · Double-click to fit</span></div>
+      </section>
+
+      <div class="status" id="status"><span class="status-indicator"></span><span id="statusText">Ready. Change any parameter to recalculate the trajectory.</span></div>
+
+      <div class="results-bottom">
+        <section class="info-card">
+          <h3>Derived values</h3>
+          <div class="info-line"><span>Launch velocity · vx</span><strong id="outVx">—</strong></div>
+          <div class="info-line"><span>Launch velocity · vy</span><strong id="outVy">—</strong></div>
+          <div class="info-line"><span>Maximum altitude</span><strong id="outMaxY">—</strong></div>
+          <div class="info-line"><span>Impact coordinates</span><strong id="outImpact">—</strong></div>
+          <div class="info-line"><span>Peak time</span><strong id="outPeakTime">—</strong></div>
+          <div class="info-line"><span>Solver evaluations</span><strong id="outEvaluations">—</strong></div>
+        </section>
+        <section class="info-card">
+          <h3>Active model</h3>
+          <div class="equation" id="equationMain">x(t) = x₀ + vₓ₀t<br>y(t) = y₀ + vᵧ₀t − ½gt²</div>
+          <div class="equation" id="equationExtra">aᵧ = −g<br>Exact constant-field solution</div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="footer">PROJECTILE LAB · Self-contained HTML · Background solver · Adaptive plot detail · Coordinates in metres, time in seconds</div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const number = (id, fallback = 0) => {
+    const value = Number($(id).value);
+    return Number.isFinite(value) ? value : fallback;
+  };
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const fmt = (x, digits = Number($('precision')?.value ?? 3)) => {
+    if (!Number.isFinite(x)) return '—';
+    if (Math.abs(x) >= 1e7 || (Math.abs(x) > 0 && Math.abs(x) < 1e-4)) return x.toExponential(Math.min(digits, 4));
+    return x.toFixed(digits);
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  let windProfile = [
+    { altitude: 0, wx: 0, wy: 0 },
+    { altitude: 1000, wx: 0, wy: 0 }
+  ];
+  let gravitySources = [];
+  let sourceId = 0;
+  let trajectory = [];
+  let plotTrajectory = [];
+  let plotTrajectorySource = null;
+  let plotTrajectoryLimit = 0;
+  let result = null;
+  let view = { cx: 50, cy: 20, ppm: null, basePpm: null };
+  let canvasSize = { width: 800, height: 500, dpr: 1 };
+  let recalcTimer = 0;
+  let dragState = null;
+
+  function pair(rangeId, numberId) {
+    const range = $(rangeId), field = $(numberId);
+    const sync = (fromRange) => {
+      if (fromRange) field.value = range.value;
+      else {
+        const v = Number(field.value);
+        if (Number.isFinite(v)) range.value = String(clamp(v, Number(range.min), Number(range.max)));
+      }
+      scheduleCalculate();
+    };
+    range.addEventListener('input', () => sync(true));
+    field.addEventListener('input', () => sync(false));
+  }
+  pair('speedRange', 'speed');
+  pair('angleRange', 'angle');
+  pair('massRange', 'mass');
+
+  function readWindRows() {
+    return [...$('windRows').querySelectorAll('.wind-row')].map(row => ({
+      altitude: Number(row.querySelector('[data-key="altitude"]').value),
+      wx: Number(row.querySelector('[data-key="wx"]').value),
+      wy: Number(row.querySelector('[data-key="wy"]').value)
+    })).filter(p => Number.isFinite(p.altitude) && Number.isFinite(p.wx) && Number.isFinite(p.wy))
+      .sort((a,b) => a.altitude - b.altitude);
+  }
+
+  function renderWindRows() {
+    $('windRows').innerHTML = windProfile.map((p, i) => `
+      <div class="wind-row" data-index="${i}">
+        <input aria-label="Wind altitude ${i+1}" type="number" step="any" data-key="altitude" value="${p.altitude}">
+        <input aria-label="Horizontal wind ${i+1}" type="number" step="any" data-key="wx" value="${p.wx}">
+        <input aria-label="Vertical wind ${i+1}" type="number" step="any" data-key="wy" value="${p.wy}">
+        <button class="icon-button" type="button" title="Remove row" aria-label="Remove wind row ${i+1}" data-remove-wind="${i}">×</button>
+      </div>`).join('');
+  }
+
+  function renderSources() {
+    $('sourceList').innerHTML = gravitySources.map((s, i) => `
+      <div class="source-card" data-source-id="${s.id}">
+        <div class="source-card-top"><span>FIELD SOURCE ${String(i+1).padStart(2,'0')}</span><button class="icon-button" type="button" aria-label="Remove gravity source ${i+1}" title="Remove source" data-remove-source="${s.id}">×</button></div>
+        <div class="source-grid">
+          <label>Mass · kg<input type="number" step="any" data-source="mass" value="${s.mass}"></label>
+          <label>Position x · m<input type="number" step="any" data-source="x" value="${s.x}"></label>
+          <label>Position y · m<input type="number" step="any" data-source="y" value="${s.y}"></label>
+          <label>Softening · m<input type="number" min="0" step="any" data-source="soft" value="${s.soft}"></label>
+        </div>
+      </div>`).join('');
+  }
+
+  function readSources() {
+    return [...$('sourceList').querySelectorAll('.source-card')].map(card => {
+      const val = key => Number(card.querySelector(`[data-source="${key}"]`).value);
+      return { id: Number(card.dataset.sourceId), mass: val('mass'), x: val('x'), y: val('y'), soft: val('soft') };
+    }).filter(s => [s.mass,s.x,s.y,s.soft].every(Number.isFinite));
+  }
+
+  function readParams() {
+    const speed = number('speed'), angle = number('angle') * Math.PI / 180;
+    const params = {
+      x0: number('launchX'), y0: number('launchY'),
+      vx0: speed * Math.cos(angle), vy0: speed * Math.sin(angle),
+      mass: number('mass'), cd: number('cd'), area: number('area'),
+      rho0: number('rho0'), scaleHeight: number('scaleHeight', 8500), airRef: number('airRef'), airModel: $('airModel').value,
+      gravityModel: $('gravityModel').value, g0: number('g0'), gRef: number('gRef'), gradient: number('gradient'), planetRadius: number('planetRadius', 6371000),
+      G: number('bigG'), wind: readWindRows(), sources: readSources(),
+      maxTime: number('maxTime', 60), maxStep: number('maxStep', .25), relTol: number('relTol', 1e-6), absTol: number('absTol', 1e-8), maxSteps: Math.floor(number('maxSteps', 50000)), initialStep: number('initialStep', .02),
+      plotSamples: Math.floor(number('plotSamples', 320))
+    };
+    return params;
+  }
+
+  function validate(p) {
+    const finite = Object.entries(p).filter(([,v]) => typeof v === 'number').every(([,v]) => Number.isFinite(v));
+    if (!finite) return 'One or more numeric inputs are invalid.';
+    if (p.y0 < 0) return 'Launch height must be at or above the ground (y = 0).';
+    if (p.cd < 0 || p.area < 0 || p.rho0 < 0 || p.g0 < 0 || p.G < 0) return 'Drag, density, gravity magnitude, and G cannot be negative.';
+    if (p.scaleHeight <= 0 || p.planetRadius <= 0 || p.maxTime <= 0 || p.maxStep <= 0 || p.initialStep <= 0) return 'Scale height, radius, time, and solver steps must be positive.';
+    if (p.relTol <= 0 || p.relTol >= 1 || p.absTol <= 0 || p.maxSteps < 100) return 'Solver tolerances must be positive and relative tolerance must be below 1.';
+    if (p.wind.length === 0) return 'Add at least one valid wind profile row.';
+    if (p.sources.some(s => s.soft < 0)) return 'Gravity-source softening radii cannot be negative.';
+    return null;
+  }
+
+  function windAt(y, wind) {
+    if (!wind.length) return [0,0];
+    if (y <= wind[0].altitude) return [wind[0].wx, wind[0].wy];
+    const last = wind[wind.length - 1];
+    if (y >= last.altitude) return [last.wx, last.wy];
+    let lo = 0, hi = wind.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (wind[mid].altitude <= y) lo = mid; else hi = mid;
+    }
+    const a = wind[lo], b = wind[hi];
+    const f = (y - a.altitude) / (b.altitude - a.altitude || 1);
+    return [a.wx + (b.wx-a.wx)*f, a.wy + (b.wy-a.wy)*f];
+  }
+
+  function gravityY(y, p) {
+    if (p.gravityModel === 'constant') return -p.g0;
+    if (p.gravityModel === 'linear') {
+      const g = p.g0 * (1 + (p.gradient / 100) * ((y - p.gRef) / 1000));
+      return -g;
+    }
+    const radiusFromCentre = Math.max(1, p.planetRadius + y - p.gRef);
+    const ratio = p.planetRadius / radiusFromCentre;
+    return -p.g0 * ratio * ratio;
+  }
+
+  function acceleration(x, y, vx, vy, p) {
+    let ax = 0;
+    let ay = gravityY(y, p);
+    for (const s of p.sources) {
+      if (s.mass === 0) continue;
+      const dx = x - s.x, dy = y - s.y;
+      const soft2 = s.soft * s.soft;
+      const r2 = dx*dx + dy*dy + soft2;
+      if (r2 === 0) return [NaN,NaN]; // Unsoftened point-mass singularity.
+      const invR3 = 1 / (r2 * Math.sqrt(r2));
+      const factor = -p.G * s.mass * invR3;
+      ax += factor * dx;
+      ay += factor * dy;
+    }
+    if (p.mass !== 0 && p.cd !== 0 && p.area !== 0 && p.rho0 !== 0) {
+      let rho = p.rho0;
+      if (p.airModel === 'exponential') {
+        const exponent = clamp(-(y - p.airRef) / p.scaleHeight, -80, 50);
+        rho *= Math.exp(exponent);
+      }
+      const [wx, wy] = windAt(y, p.wind);
+      const rvx = vx - wx, rvy = vy - wy;
+      const relativeSpeed = Math.hypot(rvx, rvy);
+      const factor = -0.5 * rho * p.cd * p.area * relativeSpeed / p.mass;
+      ax += factor * rvx;
+      ay += factor * rvy;
+    }
+    return [ax, ay];
+  }
+
+  function derivative(state, p, count) {
+    count.value++;
+    const [x,y,vx,vy] = state;
+    const [ax,ay] = acceleration(x,y,vx,vy,p);
+    return [vx,vy,ax,ay];
+  }
+
+  function addScaled(y, h, terms) {
+    const out = y.slice();
+    for (let i=0;i<out.length;i++) {
+      let sum = 0;
+      for (const [coefficient, vector] of terms) sum += coefficient * vector[i];
+      out[i] += h * sum;
+    }
+    return out;
+  }
+
+  // Dormand–Prince explicit Runge–Kutta pair (5th order solution, 4th order error estimate).
+  function rk45Step(t, y, h, p, count) {
+    const k1 = derivative(y,p,count);
+    const k2 = derivative(addScaled(y,h,[[1/5,k1]]),p,count);
+    const k3 = derivative(addScaled(y,h,[[3/40,k1],[9/40,k2]]),p,count);
+    const k4 = derivative(addScaled(y,h,[[44/45,k1],[-56/15,k2],[32/9,k3]]),p,count);
+    const k5 = derivative(addScaled(y,h,[[19372/6561,k1],[-25360/2187,k2],[64448/6561,k3],[-212/729,k4]]),p,count);
+    const k6 = derivative(addScaled(y,h,[[9017/3168,k1],[-355/33,k2],[46732/5247,k3],[49/176,k4],[-5103/18656,k5]]),p,count);
+    const y5 = addScaled(y,h,[[35/384,k1],[500/1113,k3],[125/192,k4],[-2187/6784,k5],[11/84,k6]]);
+    const k7 = derivative(y5,p,count);
+    const y4 = addScaled(y,h,[[5179/57600,k1],[7571/16695,k3],[393/640,k4],[-92097/339200,k5],[187/2100,k6],[1/40,k7]]);
+    const error = y5.map((v,i) => v-y4[i]);
+    // Keep endpoint derivatives for inexpensive continuous-output event refinement.
+    return { y: y5, error, k1, k7 };
+  }
+
+  function errorNorm(error, oldState, nextState, p) {
+    let max = 0;
+    for (let i=0;i<error.length;i++) {
+      const scale = p.absTol + p.relTol * Math.max(Math.abs(oldState[i]),Math.abs(nextState[i]));
+      max = Math.max(max,Math.abs(error[i]) / scale);
+    }
+    return max;
+  }
+
+  // Cubic-Hermite dense output from the accepted RK45 step. This avoids re-running
+  // the expensive force model dozens of times just to locate an apex or impact.
+  function refineEvent(t0, y0, t1, y1, kStart, kEnd, component, target, increasing) {
+    const h = t1 - t0;
+    let lo = 0, hi = 1;
+    for (let i=0; i<36; i++) {
+      const u = (lo + hi) * 0.5;
+      const u2 = u*u, u3 = u2*u;
+      const value = (2*u3-3*u2+1)*y0[component]
+        + (u3-2*u2+u)*h*kStart[component]
+        + (-2*u3+3*u2)*y1[component]
+        + (u3-u2)*h*kEnd[component];
+      const before = increasing ? value < target : value > target;
+      if (before) lo = u; else hi = u;
+    }
+    const u = (lo + hi) * 0.5;
+    const u2 = u*u, u3 = u2*u;
+    const h00 = 2*u3-3*u2+1;
+    const h10 = u3-2*u2+u;
+    const h01 = -2*u3+3*u2;
+    const h11 = u3-u2;
+    const state = new Array(4);
+    for (let i=0; i<4; i++) {
+      state[i] = h00*y0[i] + h10*h*kStart[i] + h01*y1[i] + h11*h*kEnd[i];
+    }
+    return { t:t0 + u*h, y:state };
+  }
+
+  function solveAdaptive(p) {
+    const count = {value:0};
+    const initial = [p.x0,p.y0,p.vx0,p.vy0];
+    const initialAcceleration = acceleration(p.x0,p.y0,p.vx0,p.vy0,p);
+    if (p.y0 === 0 && (p.vy0 < 0 || (p.vy0 === 0 && initialAcceleration[1] <= 0))) {
+      return { points:[{t:0,x:p.x0,y:p.y0,vx:p.vx0,vy:p.vy0}], impact:true, t:0, state:initial, peak:{t:0,y:p.y0}, count:count.value, reason:'Ground contact at launch.' };
+    }
+    let t = 0, y = initial, h = Math.min(p.initialStep,p.maxStep,p.maxTime);
+    const points = [{t,x:y[0],y:y[1],vx:y[2],vy:y[3]}];
+    let peak = {t:0,y:p.y0,state:initial};
+    let impact = false, impactState = null, impactTime = null, reason = 'Maximum flight time reached.';
+    let iterations = 0;
+    while (t < p.maxTime && iterations < p.maxSteps) {
+      iterations++;
+      h = Math.min(h,p.maxStep,p.maxTime-t);
+      if (h <= Math.max(1e-14,Number.EPSILON*Math.max(1,Math.abs(t)))) {
+        reason = 'Step size underflow; the force field may be too stiff.'; break;
+      }
+      const step = rk45Step(t,y,h,p,count);
+      const norm = errorNorm(step.error,y,step.y,p);
+      if (!Number.isFinite(norm) || step.y.some(v => !Number.isFinite(v)) || step.y.some(v => Math.abs(v)>1e100)) {
+        reason = 'The state diverged or became non-finite.'; break;
+      }
+      if (norm <= 1) {
+        const oldT = t, oldY = y;
+        t += h;
+        y = step.y;
+        // Refine the apex event rather than estimating it from a fixed frame interval.
+        if (oldY[3] > 0 && y[3] <= 0) {
+          const apex = refineEvent(oldT,oldY,t,y,step.k1,step.k7,3,0,false);
+          peak = {t:apex.t,y:apex.y[1],state:apex.y};
+          points.push({t:apex.t,x:apex.y[0],y:apex.y[1],vx:apex.y[2],vy:apex.y[3]});
+        } else if (y[1] > peak.y && y[3] > 0) {
+          peak = {t,y:y[1],state:y};
+        }
+        if (oldY[1] >= 0 && y[1] <= 0 && y[3] < 0) {
+          const hit = refineEvent(oldT,oldY,t,y,step.k1,step.k7,1,0,false);
+          impact = true; impactTime = hit.t; impactState = hit.y;
+          points.push({t:hit.t,x:hit.y[0],y:hit.y[1],vx:hit.y[2],vy:hit.y[3]});
+          reason = 'Ground impact.';
+          break;
+        }
+        points.push({t,x:y[0],y:y[1],vx:y[2],vy:y[3]});
+        const factor = norm === 0 ? 5 : clamp(0.9*Math.pow(norm,-0.2),0.2,5);
+        h *= factor;
+      } else {
+        h *= clamp(0.9*Math.pow(norm,-0.2),0.1,0.5);
+      }
+    }
+    if (iterations >= p.maxSteps && !impact) reason = 'Maximum solver step count reached.';
+    if (!peak.state) peak.state = [0,peak.y,0,0];
+    return { points, impact, t:impact ? impactTime : t, state:impact ? impactState : y, peak, count:count.value, reason, iterations };
+  }
+
+  function isAnalytic(p) {
+    const noDrag = p.mass === 0 || p.cd === 0 || p.area === 0 || p.rho0 === 0;
+    return noDrag && p.gravityModel === 'constant' && p.sources.length === 0;
+  }
+
+  function solveAnalytic(p) {
+    const g = p.g0;
+    let impactTime = Infinity;
+    if (p.y0 === 0 && p.vy0 <= 0 && g >= 0) impactTime = 0;
+    else if (g > 0) impactTime = (p.vy0 + Math.sqrt(p.vy0*p.vy0 + 2*g*p.y0)) / g;
+    else if (p.vy0 < 0) impactTime = -p.y0/p.vy0;
+    const hasImpact = Number.isFinite(impactTime) && impactTime >= 0 && impactTime <= p.maxTime;
+    const endTime = hasImpact ? impactTime : p.maxTime;
+    const n = clamp(p.plotSamples,20,3000);
+    const points = [];
+    for (let i=0;i<=n;i++) {
+      const t = endTime * i / n;
+      const x = p.x0 + p.vx0*t;
+      const y = p.y0 + p.vy0*t - 0.5*g*t*t;
+      const vx = p.vx0, vy = p.vy0 - g*t;
+      points.push({t,x,y,vx,vy});
+    }
+    let peakTime = 0;
+    if (g > 0 && p.vy0 > 0) peakTime = clamp(p.vy0/g,0,endTime);
+    else if (g <= 0 && p.vy0 > 0) peakTime = endTime;
+    const peakY = p.y0 + p.vy0*peakTime - 0.5*g*peakTime*peakTime;
+    const final = points[points.length-1];
+    return {
+      points, impact:hasImpact, t:endTime,
+      state:[final.x,final.y,final.vx,final.vy],
+      impactState:hasImpact ? [final.x,final.y,final.vx,final.vy] : null,
+      peak:{t:peakTime,y:peakY,state:[p.x0+p.vx0*peakTime,peakY,p.vx0,p.vy0-g*peakTime]},
+      count:0, reason:hasImpact ? 'Ground impact · closed-form solution.' : 'Maximum flight time reached · no ground crossing in the selected time window.'
+    };
+  }
+
+  let simulationWorker = null;
+  let simulationWorkerUrl = null;
+  let workerBusy = false;
+  let activeWorkerRequest = null;
+  let pendingWorkerRequest = null;
+  let latestCalculationId = 0;
+  const solutionCache = new Map();
+  const SOLUTION_CACHE_LIMIT = 4;
+
+  function rememberSolution(key, solved, analytic) {
+    if (!key || !solved || solved.points.length > 5000) return;
+    solutionCache.delete(key);
+    solutionCache.set(key, {solved, analytic});
+    while (solutionCache.size > SOLUTION_CACHE_LIMIT) solutionCache.delete(solutionCache.keys().next().value);
+  }
+
+  function createSimulationWorker() {
+    const source = [
+      `const clamp = ${clamp.toString()};`,
+      windAt.toString(), gravityY.toString(), acceleration.toString(),
+      derivative.toString(), addScaled.toString(), rk45Step.toString(),
+      errorNorm.toString(), refineEvent.toString(), solveAdaptive.toString(),
+      isAnalytic.toString(), solveAnalytic.toString(),
+      `self.onmessage = (event) => {
+        const { id, params } = event.data;
+        try {
+          const analytic = isAnalytic(params);
+          const solved = analytic ? solveAnalytic(params) : solveAdaptive(params);
+          self.postMessage({ id, analytic, solved });
+        } catch (error) {
+          self.postMessage({ id, error: error && error.message ? error.message : String(error) });
+        }
+      };`
+    ].join('\n\n');
+    const blob = new Blob([source], {type:'text/javascript'});
+    simulationWorkerUrl = URL.createObjectURL(blob);
+    simulationWorker = new Worker(simulationWorkerUrl);
+    simulationWorker.addEventListener('message', event => {
+      const completed = activeWorkerRequest;
+      activeWorkerRequest = null;
+      workerBusy = false;
+      if (completed && event.data.id === completed.id && !event.data.error) {
+        rememberSolution(completed.key, event.data.solved, event.data.analytic);
+      }
+      if (completed && event.data.id === completed.id && completed.id === latestCalculationId) {
+        if (event.data.error) {
+          setStatus(`Calculation failed: ${event.data.error}`, 'error');
+          $('solverBadge').textContent = 'SOLVER ERROR';
+          $('solverBadge').classList.add('numeric');
+        } else {
+          applySolution(completed.params, event.data.solved, event.data.analytic);
+        }
+      }
+      dispatchPendingCalculation();
+    });
+    simulationWorker.addEventListener('error', event => {
+      event.preventDefault();
+      const fallback = pendingWorkerRequest || activeWorkerRequest;
+      pendingWorkerRequest = null;
+      activeWorkerRequest = null;
+      workerBusy = false;
+      simulationWorker.terminate();
+      simulationWorker = null;
+      if (simulationWorkerUrl) URL.revokeObjectURL(simulationWorkerUrl);
+      simulationWorkerUrl = null;
+      if (fallback && fallback.id === latestCalculationId) runCalculationOnMainThread(fallback);
+    });
+  }
+
+  function dispatchPendingCalculation() {
+    if (!pendingWorkerRequest || !simulationWorker || workerBusy) return;
+    const job = pendingWorkerRequest;
+    pendingWorkerRequest = null;
+    sendCalculationToWorker(job);
+  }
+
+  function sendCalculationToWorker(job) {
+    if (!simulationWorker) {
+      runCalculationOnMainThread(job);
+      return;
+    }
+    workerBusy = true;
+    activeWorkerRequest = job;
+    try {
+      simulationWorker.postMessage({id:job.id, params:job.params});
+    } catch (error) {
+      workerBusy = false;
+      activeWorkerRequest = null;
+      runCalculationOnMainThread(job);
+    }
+  }
+
+  function runCalculationOnMainThread(job) {
+    try {
+      const analytic = isAnalytic(job.params);
+      const solved = analytic ? solveAnalytic(job.params) : solveAdaptive(job.params);
+      rememberSolution(job.key, solved, analytic);
+      if (job.id === latestCalculationId) applySolution(job.params, solved, analytic);
+    } catch (error) {
+      if (job.id === latestCalculationId) {
+        setStatus(`Calculation failed: ${error.message}`, 'error');
+        $('solverBadge').textContent = 'SOLVER ERROR';
+        $('solverBadge').classList.add('numeric');
+      }
+    }
+  }
+
+  function submitCalculation(params) {
+    const key = JSON.stringify(params);
+    const id = ++latestCalculationId;
+    const cached = solutionCache.get(key);
+    if (cached) {
+      pendingWorkerRequest = null;
+      solutionCache.delete(key);
+      solutionCache.set(key, cached);
+      applySolution(params, cached.solved, cached.analytic);
+      return;
+    }
+    const job = {id, key, params};
+    if (!simulationWorker) {
+      runCalculationOnMainThread(job);
+      return;
+    }
+    if (workerBusy) pendingWorkerRequest = job;
+    else sendCalculationToWorker(job);
+  }
+
+  function updateReadouts(p) {
+    $('vxReadout').textContent = `${fmt(p.vx0)} m/s`;
+    $('vyReadout').textContent = `${fmt(p.vy0)} m/s`;
+    $('outVx').textContent = `${fmt(p.vx0)} m/s`;
+    $('outVy').textContent = `${fmt(p.vy0)} m/s`;
+  }
+
+  function updateGravityModelUI() {
+    const mode = $('gravityModel').value;
+    $('gradientField').classList.toggle('hidden',mode !== 'linear');
+    $('planetRadiusField').classList.toggle('hidden',mode !== 'inverse');
+    $('gravityNote').textContent = mode === 'constant'
+      ? 'Constant gravity applies a uniform downward acceleration. Gravity source objects add a separate 2D Newtonian field.'
+      : mode === 'linear'
+        ? 'The vertical field changes linearly with altitude: g(y) = g₀ [1 + (gradient / 100) · (y − yᵣₑf) / 1000].'
+        : 'A one-dimensional inverse-square approximation: g(y) = g₀ [R / (R + y − yᵣₑf)]². The direction remains vertical.';
+  }
+
+  function setStatus(message, type='ok') {
+    const el = $('status');
+    el.classList.toggle('error',type==='error');
+    el.classList.toggle('warn',type==='warn');
+    $('statusText').textContent = message;
+  }
+
+  function setMetric(id, value, unit) {
+    $(id).innerHTML = `${value}<span class="metric-unit">${unit}</span>`;
+  }
+
+  function applySolution(p, solved, analytic) {
+    result = {...solved, analytic, params:p};
+    trajectory = solved.points;
+    plotTrajectorySource = null;
+    const finalState = solved.state;
+    const impactSpeed = Math.hypot(finalState[2],finalState[3]);
+    const range = finalState[0]-p.x0;
+    const peakAbove = solved.peak.y-p.y0;
+    setMetric('flightTime',solved.impact ? fmt(solved.t) : '—','s');
+    setMetric('rangeValue',solved.impact ? fmt(range) : '—','m');
+    setMetric('peakValue',fmt(peakAbove),'m');
+    setMetric('impactSpeed',solved.impact ? fmt(impactSpeed) : '—','m/s');
+    $('outMaxY').textContent = `${fmt(solved.peak.y)} m`;
+    $('outImpact').textContent = solved.impact ? `${fmt(finalState[0])}, ${fmt(finalState[1])} m` : 'No impact';
+    $('outPeakTime').textContent = `${fmt(solved.peak.t)} s`;
+    $('outEvaluations').textContent = analytic ? 'Closed form · 0 ODE calls' : `${solved.count.toLocaleString()} RHS evaluations`;
+    $('solverBadge').textContent = analytic ? 'CLOSED FORM' : 'ADAPTIVE RK45';
+    $('solverBadge').classList.toggle('numeric',!analytic);
+    $('equationMain').textContent = analytic
+      ? 'x(t) = x₀ + vₓ₀t   ·   y(t) = y₀ + vᵧ₀t − ½gt²'
+      : 'd𝐫/dt = 𝐯   ·   d𝐯/dt = 𝐠(y) + 𝐚sources + 𝐚drag';
+    $('equationExtra').textContent = analytic
+      ? `t-impact from y(t)=0\nPeak: t = vᵧ₀ / g  (when vᵧ₀ > 0)`
+      : `Drag: aᵈ = −ρ Cd A |v−w|(v−w) / (2m)\nSources: aᵢ = −G Mᵢ (r−rᵢ) / (|r−rᵢ|²+εᵢ²)³ᐟ²`;
+    if (solved.impact) setStatus(`${solved.reason} ${analytic ? 'The trajectory is evaluated directly from the equations.' : `Adaptive integration completed in ${solved.iterations} accepted/rejected steps.`}`,'ok');
+    else setStatus(`${solved.reason} Displayed endpoint is at t = ${fmt(solved.t)} s. ${analytic ? 'Closed-form trajectory.' : 'Adaptive RK45 integration.'}`,'warn');
+    fitView();
+  }
+
+  function calculate() {
+    clearTimeout(recalcTimer);
+    const p = readParams();
+    updateReadouts(p);
+    updateGravityModelUI();
+    const issue = validate(p);
+    if (issue) {
+      latestCalculationId++;
+      pendingWorkerRequest = null;
+      result = null; trajectory = []; plotTrajectorySource = null;
+      setMetric('flightTime','—','s'); setMetric('rangeValue','—','m'); setMetric('peakValue','—','m'); setMetric('impactSpeed','—','m/s');
+      $('solverBadge').textContent = 'INPUT ERROR'; $('solverBadge').classList.add('numeric');
+      $('outMaxY').textContent='—'; $('outImpact').textContent='—'; $('outPeakTime').textContent='—'; $('outEvaluations').textContent='—';
+      setStatus(issue,'error'); drawPlot(); return;
+    }
+    $('solverBadge').textContent = workerBusy ? 'QUEUED' : 'CALCULATING';
+    $('solverBadge').classList.add('numeric');
+    setStatus('Computing trajectory in a background worker…','warn');
+    submitCalculation(p);
+  }
+
+  function scheduleCalculate() {
+    clearTimeout(recalcTimer);
+    recalcTimer = setTimeout(calculate,110);
+  }
+
+  // Plot rendering
+  const canvas = $('plot');
+  const ctx = canvas.getContext('2d');
+  function niceStep(span) {
+    const raw = span/7;
+    const power = Math.pow(10,Math.floor(Math.log10(Math.max(raw,1e-12))));
+    const n = raw/power;
+    return (n<1.5?1:n<3.5?2:n<7.5?5:10)*power;
+  }
+  function bounds() {
+    let minX=0, maxX=10, minY=0, maxY=10;
+    if (trajectory.length) {
+      minX=maxX=trajectory[0].x;
+      minY=maxY=trajectory[0].y;
+      for (let i=1; i<trajectory.length; i++) {
+        const p=trajectory[i];
+        if (p.x<minX) minX=p.x; if (p.x>maxX) maxX=p.x;
+        if (p.y<minY) minY=p.y; if (p.y>maxY) maxY=p.y;
+      }
+      minX=Math.min(minX,0); maxX=Math.max(maxX,10);
+      minY=Math.min(minY,0); maxY=Math.max(maxY,10);
+    }
+    if (result?.params) {
+      for (const s of result.params.sources) {
+        // Include only nearby sources so a remote object does not collapse the trajectory scale.
+        const padX=Math.max(50,(maxX-minX)*1.5), padY=Math.max(30,(maxY-minY)*1.5);
+        if (s.x >= minX-padX && s.x <= maxX+padX && s.y >= minY-padY && s.y <= maxY+padY) {
+          minX=Math.min(minX,s.x); maxX=Math.max(maxX,s.x); minY=Math.min(minY,s.y); maxY=Math.max(maxY,s.y);
+        }
+      }
+    }
+    const dx=Math.max(10,maxX-minX), dy=Math.max(10,maxY-minY);
+    return {minX:minX-dx*.08,maxX:maxX+dx*.08,minY:minY-dy*.12,maxY:maxY+dy*.12};
+  }
+
+  function fitView() {
+    const b=bounds();
+    view.cx=(b.minX+b.maxX)/2; view.cy=(b.minY+b.maxY)/2;
+    const pad=48*canvasSize.dpr;
+    view.ppm=Math.max(1e-9,Math.min((canvasSize.width-pad*2)/(b.maxX-b.minX),(canvasSize.height-pad*2)/(b.maxY-b.minY)));
+    view.basePpm=view.ppm;
+    syncCanvasResolution();
+    drawPlot();
+  }
+  function worldToScreen(x,y) { return [canvasSize.width/2+(x-view.cx)*view.ppm,canvasSize.height/2-(y-view.cy)*view.ppm]; }
+  function getPlotTrajectory() {
+    const target = Math.max(240, Math.floor(canvasSize.width * 1.35));
+    if (plotTrajectorySource === trajectory && plotTrajectoryLimit === target) return plotTrajectory;
+    plotTrajectorySource = trajectory;
+    plotTrajectoryLimit = target;
+    if (trajectory.length <= target) {
+      plotTrajectory = trajectory;
+      return plotTrajectory;
+    }
+    // Keep the first/last and local extrema in each time bucket. This preserves
+    // sharp bends while limiting canvas work to a small multiple of pixel width.
+    const buckets = Math.max(1, Math.floor((target - 2) / 4));
+    const stride = Math.ceil((trajectory.length - 2) / buckets);
+    const out = [trajectory[0]];
+    for (let from=1; from<trajectory.length-1; from+=stride) {
+      const to=Math.min(trajectory.length-1,from+stride);
+      let minY=from, maxY=from, minX=from, maxX=from;
+      for (let i=from+1; i<to; i++) {
+        const p=trajectory[i];
+        if (p.y<trajectory[minY].y) minY=i;
+        if (p.y>trajectory[maxY].y) maxY=i;
+        if (p.x<trajectory[minX].x) minX=i;
+        if (p.x>trajectory[maxX].x) maxX=i;
+      }
+      const selected=[from,minX,minY,maxX,maxY,to-1].filter(i=>i>=from && i<to);
+      selected.sort((a,b)=>a-b);
+      let previous=-1;
+      for (const i of selected) {
+        if (i!==previous && out[out.length-1]!==trajectory[i]) out.push(trajectory[i]);
+        previous=i;
+      }
+    }
+    const last=trajectory[trajectory.length-1];
+    if (out[out.length-1]!==last) out.push(last);
+    plotTrajectory=out;
+    return plotTrajectory;
+  }
+
+  function syncCanvasResolution() {
+    const rect=canvas.getBoundingClientRect();
+    const ratio=view.basePpm && view.ppm ? view.ppm/view.basePpm : 1;
+    const zoomFactor=ratio>=3 ? 2 : ratio>=1.45 ? 1.5 : 1;
+    const dpr=Math.min(window.devicePixelRatio||1,zoomFactor);
+    const width=Math.max(1,Math.round(rect.width*dpr));
+    const height=Math.max(1,Math.round(rect.height*dpr));
+    if (width!==canvas.width || height!==canvas.height) {
+      const previousDpr=canvasSize.dpr||1;
+      const pixelScale=dpr/previousDpr;
+      if (Number.isFinite(view.ppm)) view.ppm*=pixelScale;
+      if (Number.isFinite(view.basePpm)) view.basePpm*=pixelScale;
+      canvasSize={width,height,dpr};
+      canvas.width=width; canvas.height=height;
+      plotTrajectorySource=null;
+    }
+  }
+
+  function drawPlot() {
+    if (!ctx) return;
+    const w=canvasSize.width,h=canvasSize.height;
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle='#09111a'; ctx.fillRect(0,0,w,h);
+    // Subtle plotting grid.
+    const halfW=w/(2*view.ppm), halfH=h/(2*view.ppm);
+    const x0=view.cx-halfW, x1=view.cx+halfW, y0=view.cy-halfH, y1=view.cy+halfH;
+    const sx=niceStep(x1-x0), sy=niceStep(y1-y0);
+    ctx.lineWidth=1; ctx.strokeStyle='#152333'; ctx.fillStyle='#65778f'; ctx.font=`${Math.max(9,10*canvasSize.dpr)}px ui-monospace, monospace`;
+    for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx){
+      const [px]=worldToScreen(x,0); ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,h);ctx.stroke();
+      if(Math.abs(x)<1e-9) continue; ctx.fillText(fmt(x,1),px+4,h-9);
+    }
+    for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy){
+      const [,py]=worldToScreen(0,y);ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(w,py);ctx.stroke();
+      if(Math.abs(y)<1e-9) continue;ctx.fillText(fmt(y,1),5,py-4);
+    }
+    // Axes and ground line.
+    const [zeroX]=worldToScreen(0,0), [,zeroY]=worldToScreen(0,0);
+    ctx.strokeStyle='#51647a';ctx.lineWidth=1.25;
+    if(zeroX>=0&&zeroX<=w){ctx.beginPath();ctx.moveTo(zeroX,0);ctx.lineTo(zeroX,h);ctx.stroke();}
+    if(zeroY>=0&&zeroY<=h){ctx.beginPath();ctx.moveTo(0,zeroY);ctx.lineTo(w,zeroY);ctx.stroke();}
+    // Gravity source fields (schematic markers; radius is the softening radius).
+    if(result?.params){
+      for(const s of result.params.sources){
+        const [px,py]=worldToScreen(s.x,s.y);
+        if(px < -80 || px>w+80 || py < -80 || py>h+80) continue;
+        const r=Math.max(5,Math.min(35,s.soft*view.ppm));
+        const glow=ctx.createRadialGradient(px,py,1,px,py,r*3.2);
+        glow.addColorStop(0,'#ffb36b38');glow.addColorStop(1,'#ffb36b00');
+        ctx.fillStyle=glow;ctx.beginPath();ctx.arc(px,py,r*3.2,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#ffb36b99';ctx.lineWidth=1;ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.stroke();
+        ctx.fillStyle='#ffb36b';ctx.beginPath();ctx.arc(px,py,3.4,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#d9a875';ctx.font='10px ui-sans-serif';ctx.fillText(`M ${fmt(s.mass,1)} kg`,px+8,py-9);
+      }
+    }
+    // Trajectory line.
+    if(trajectory.length>1){
+      const visibleTrajectory=getPlotTrajectory();
+      ctx.beginPath();
+      for(let i=0;i<visibleTrajectory.length;i++) {
+        const p=visibleTrajectory[i];
+        const px=canvasSize.width/2+(p.x-view.cx)*view.ppm;
+        const py=canvasSize.height/2-(p.y-view.cy)*view.ppm;
+        if(i===0)ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.strokeStyle='#70d6c3';ctx.lineWidth=2.5*canvasSize.dpr;ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowColor='#70d6c355';ctx.shadowBlur=12*canvasSize.dpr;ctx.stroke();ctx.shadowBlur=0;
+      const first=trajectory[0],last=trajectory[trajectory.length-1];
+      const [ax,ay]=worldToScreen(first.x,first.y),[bx,by]=worldToScreen(last.x,last.y);
+      ctx.fillStyle='#7aa7ff';ctx.beginPath();ctx.arc(ax,ay,4.2*canvasSize.dpr,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=result?.impact?'#70d6c3':'#ffb36b';ctx.beginPath();ctx.arc(bx,by,4.2*canvasSize.dpr,0,Math.PI*2);ctx.fill();
+      if(result?.peak?.state){
+        const [px,py]=worldToScreen(result.peak.state[0],result.peak.state[1]);
+        ctx.strokeStyle='#ffb36b';ctx.lineWidth=1.2*canvasSize.dpr;ctx.beginPath();ctx.arc(px,py,4.2*canvasSize.dpr,0,Math.PI*2);ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle='#8293a8';ctx.textAlign='center';ctx.font='12px ui-sans-serif';ctx.fillText('Adjust the launch parameters to generate a trajectory',w/2,h/2);ctx.textAlign='left';
+    }
+    ctx.fillStyle='#687d95';ctx.font='10px ui-sans-serif';ctx.fillText('x  /  metres',w-82,h-12);
+    ctx.save();ctx.translate(14,86);ctx.rotate(-Math.PI/2);ctx.fillText('y / metres',0,0);ctx.restore();
+  }
+
+
+  let scheduledPlotFrame = 0;
+  function requestDrawPlot() {
+    if (scheduledPlotFrame) return;
+    scheduledPlotFrame = requestAnimationFrame(() => {
+      scheduledPlotFrame = 0;
+      drawPlot();
+    });
+  }
+
+  let lastCanvasCssWidth = 0;
+  let lastCanvasCssHeight = 0;
+  function resizeCanvas() {
+    const rect=canvas.getBoundingClientRect();
+    const changed = Math.abs(rect.width-lastCanvasCssWidth)>1 || Math.abs(rect.height-lastCanvasCssHeight)>1;
+    lastCanvasCssWidth=rect.width; lastCanvasCssHeight=rect.height;
+    if(view.ppm===null) {
+      const dpr=Math.min(window.devicePixelRatio||1,1);
+      canvasSize={width:Math.max(1,Math.round(rect.width*dpr)),height:Math.max(1,Math.round(rect.height*dpr)),dpr};
+      canvas.width=canvasSize.width; canvas.height=canvasSize.height;
+      fitView();
+    } else {
+      syncCanvasResolution();
+      if(changed) fitView(); else drawPlot();
+    }
+  }
+  const resizeObserver = new ResizeObserver(resizeCanvas);
+  resizeObserver.observe(canvas);
+  window.addEventListener('resize',resizeCanvas);
+
+  canvas.addEventListener('pointerdown',e=>{
+    canvas.setPointerCapture(e.pointerId);
+    dragState={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy};
+    canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!dragState)return;
+    const dx=(e.clientX-dragState.x)*canvasSize.dpr,dy=(e.clientY-dragState.y)*canvasSize.dpr;
+    view.cx=dragState.cx-dx/view.ppm;view.cy=dragState.cy+dy/view.ppm;requestDrawPlot();
+  });
+  function endDrag(){dragState=null;canvas.classList.remove('dragging');}
+  canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const rect=canvas.getBoundingClientRect();
+    const px=(e.clientX-rect.left)*canvasSize.dpr,py=(e.clientY-rect.top)*canvasSize.dpr;
+    const before=[view.cx+(px-canvasSize.width/2)/view.ppm,view.cy-(py-canvasSize.height/2)/view.ppm];
+    view.ppm=clamp(view.ppm*Math.exp(-e.deltaY*.001),1e-8,1e8);
+    view.cx=before[0]-(px-canvasSize.width/2)/view.ppm;
+    view.cy=before[1]+(py-canvasSize.height/2)/view.ppm;
+    syncCanvasResolution(); requestDrawPlot();
+  },{passive:false});
+  canvas.addEventListener('dblclick',fitView);
+  $('fitView').addEventListener('click',fitView);
+  $('zoomIn').addEventListener('click',()=>{view.ppm*=1.25;syncCanvasResolution();drawPlot();});
+  $('zoomOut').addEventListener('click',()=>{view.ppm/=1.25;syncCanvasResolution();drawPlot();});
+
+  $('windRows').addEventListener('input',scheduleCalculate);
+  $('windRows').addEventListener('click',e=>{
+    const button=e.target.closest('[data-remove-wind]');if(!button)return;
+    const row=button.closest('.wind-row');
+    const target={altitude:Number(row.querySelector('[data-key="altitude"]').value),wx:Number(row.querySelector('[data-key="wx"]').value),wy:Number(row.querySelector('[data-key="wy"]').value)};
+    windProfile=readWindRows();
+    const index=windProfile.findIndex(p=>p.altitude===target.altitude&&p.wx===target.wx&&p.wy===target.wy);
+    if(index>=0)windProfile.splice(index,1);
+    if(!windProfile.length)windProfile=[{altitude:0,wx:0,wy:0}];renderWindRows();scheduleCalculate();
+  });
+  $('addWind').addEventListener('click',()=>{
+    windProfile=readWindRows();
+    const last=windProfile[windProfile.length-1]||{altitude:0,wx:0,wy:0};
+    windProfile.push({altitude:last.altitude+500,wx:last.wx,wy:last.wy});renderWindRows();scheduleCalculate();
+  });
+  $('resetWind').addEventListener('click',()=>{windProfile=[{altitude:0,wx:0,wy:0},{altitude:1000,wx:0,wy:0}];renderWindRows();scheduleCalculate();});
+
+  $('sourceList').addEventListener('input',scheduleCalculate);
+  $('sourceList').addEventListener('click',e=>{
+    const button=e.target.closest('[data-remove-source]');if(!button)return;
+    const id=Number(button.dataset.removeSource);gravitySources=readSources().filter(s=>s.id!==id);renderSources();scheduleCalculate();
+  });
+  $('spawnSource').addEventListener('click',()=>{
+    gravitySources=readSources();sourceId++;
+    gravitySources.push({id:sourceId,mass:2e13,x:55,y:18,soft:1.5});renderSources();
+    $('gravitySources').setAttribute('open','');scheduleCalculate();
+  });
+  $('addSource').addEventListener('click',()=>{
+    gravitySources=readSources();sourceId++;
+    gravitySources.push({id:sourceId,mass:1e12,x:40,y:20,soft:2});renderSources();scheduleCalculate();
+  });
+  $('clearSources').addEventListener('click',()=>{gravitySources=[];renderSources();scheduleCalculate();});
+
+  document.querySelectorAll('input,select').forEach(el=>{
+    if(['speedRange','speed','angleRange','angle','massRange','mass'].includes(el.id)) return;
+    el.addEventListener('input',scheduleCalculate);
+    el.addEventListener('change',scheduleCalculate);
+  });
+  $('gravityModel').addEventListener('change',()=>{updateGravityModelUI();scheduleCalculate();});
+
+  function exportCsv() {
+    if(!trajectory.length)return;
+    const rows=[['time_s','x_m','y_m','vx_m_s','vy_m_s'],...trajectory.map(p=>[p.t,p.x,p.y,p.vx,p.vy])];
+    const csv=rows.map(row=>row.map(v=>{
+      const s=String(v);return /[",\n]/.test(s)?`"${s.replaceAll('"','""')}"`:s;
+    }).join(',')).join('\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='projectile-trajectory.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  $('downloadCsv').addEventListener('click',exportCsv);
+
+  $('resetAll').addEventListener('click',()=>{
+    const defaults={speed:42,angle:48,launchX:0,launchY:1.8,mass:1,cd:.47,area:.01,rho0:1.225,scaleHeight:8500,airRef:0,airModel:'exponential',gravityModel:'constant',g0:9.80665,gRef:0,gradient:-.308,planetRadius:6371000,bigG:6.67430e-11,maxTime:60,maxStep:.25,relTol:1e-6,absTol:1e-8,maxSteps:50000,initialStep:.02,plotSamples:320,precision:'3'};
+    for(const [id,value] of Object.entries(defaults))$(id).value=String(value);
+    $('speedRange').value='42';$('angleRange').value='48';$('massRange').value='1';
+    windProfile=[{altitude:0,wx:0,wy:0},{altitude:1000,wx:0,wy:0}];gravitySources=[];renderWindRows();renderSources();updateGravityModelUI();calculate();
+  });
+
+  // Initialize the background solver; fall back to main-thread JS if workers are unavailable.
+  try { createSimulationWorker(); } catch { simulationWorker = null; }
+
+  // Initialize the UI and first trajectory.
+  renderWindRows();renderSources();updateGravityModelUI();
+  requestAnimationFrame(()=>{resizeCanvas();calculate();});
+})();
+</script>
+</body>
+</html>
